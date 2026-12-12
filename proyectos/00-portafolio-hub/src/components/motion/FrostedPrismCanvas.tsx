@@ -71,37 +71,38 @@ const FRAGMENT_SHADER = /* glsl */ `
     vec2 p = (uv - 0.5) * vec2(aspect, 1.0);
     vec2 m = (uMouse - 0.5) * vec2(aspect, 1.0);
 
-    float t = uTime * 0.22;
+    float t = uTime * 0.20;
 
-    // Frosted-glass optical micro-refraction (breaks up flat/smooth look)
-    float fineFrost = hash(gl_FragCoord.xy + fract(uTime * 0.13)) - 0.5;
-    float softFrost = fbm(p * 3.8 + vec2(t * 0.25, -t * 0.18)) - 0.5;
+    // Fine frosted-glass optical texture (subtle, matte, never noisy)
+    float fineFrost = hash(gl_FragCoord.xy + fract(uTime * 0.11)) - 0.5;
+    float softFrost = fbm(p * 4.2 + vec2(t * 0.22, -t * 0.16)) - 0.5;
     vec2 warp = p + vec2(
-      fbm(p * 1.6 + vec2(t * 0.4, 0.0)) - 0.5,
-      fbm(p * 1.6 + vec2(0.0, -t * 0.35) + 4.2) - 0.5
-    ) * 0.36;
+      fbm(p * 1.5 + vec2(t * 0.35, 0.0)) - 0.5,
+      fbm(p * 1.5 + vec2(0.0, -t * 0.30) + 4.2) - 0.5
+    ) * 0.28;
 
-    // Broad Gaussian-like diffused luminous lobes (zero sharp edges)
-    vec2 c1 = vec2(-0.42 * aspect + sin(t * 0.8) * 0.22, 0.18 + cos(t * 0.65) * 0.16);
-    vec2 c2 = vec2(0.36 * aspect + cos(t * 0.7) * 0.20, -0.14 + sin(t * 0.55) * 0.18);
-    vec2 c3 = vec2(0.04 * aspect + sin(t * 0.5) * 0.24, 0.28 + cos(t * 0.9) * 0.14);
+    // Sculpted, localized Gaussian light pools (75-80% stays clean obsidian or porcelain)
+    vec2 c1 = vec2(-0.38 * aspect + sin(t * 0.72) * 0.18, 0.24 + cos(t * 0.60) * 0.12);
+    vec2 c2 = vec2(0.32 * aspect + cos(t * 0.64) * 0.16, -0.06 + sin(t * 0.52) * 0.14);
+    vec2 c3 = vec2(0.06 * aspect + sin(t * 0.48) * 0.20, 0.22 + cos(t * 0.80) * 0.12);
 
-    float g1 = exp(-dot(warp - c1, warp - c1) * 1.45);
-    float g2 = exp(-dot(warp - c2, warp - c2) * 1.65);
-    float g3 = exp(-dot(warp - c3, warp - c3) * 2.15);
+    float g1 = exp(-dot(warp - c1, warp - c1) * 2.6);
+    float g2 = exp(-dot(warp - c2, warp - c2) * 3.1);
+    float g3 = exp(-dot(warp - c3, warp - c3) * 3.8);
 
-    // Smooth pointer-tracking luminous refraction orb
+    // Delicate cursor-reactive frosted bloom
     float distM = length(p - m);
-    float mouseBloom = exp(-distM * distM * 2.8) * 0.78;
-    float mouseHalo = exp(-distM * distM * 0.95) * 0.34;
+    float mouseBloom = exp(-distM * distM * 4.4) * 0.44;
+    float mouseHalo = exp(-distM * distM * 1.9) * 0.20;
 
     vec3 col = uBase;
-    col = mix(col, uLobeA, clamp((g1 * 0.92 + mouseHalo) * uIntensity, 0.0, 1.0));
-    col = mix(col, uLobeB, clamp((g2 * 0.85 + g3 * 0.35) * uIntensity, 0.0, 1.0));
-    col = mix(col, uLobeC, clamp((g3 * 0.46 + mouseBloom * 0.62) * uIntensity, 0.0, 0.85));
+    col = mix(col, uLobeA, clamp((g1 * 0.78 + mouseHalo) * uIntensity, 0.0, 0.62));
+    col = mix(col, uLobeB, clamp((g2 * 0.72 + g3 * 0.25) * uIntensity, 0.0, 0.52));
+    col = mix(col, uLobeC, clamp((g3 * 0.32 + mouseBloom * 0.46) * uIntensity, 0.0, 0.34));
 
-    // Tactile frosted glass surface texture (soft organic clouding + fine matte grain)
-    col += softFrost * (uFrost * 0.55);
+    // Tactile frosted glass diffusion (only subtle modulation over the light pools + micro grain)
+    float lightMask = clamp(g1 + g2 + g3 + mouseBloom, 0.18, 1.0);
+    col += softFrost * (uFrost * 0.45) * lightMask;
     col += fineFrost * uFrost;
 
     gl_FragColor = vec4(col, 1.0);
@@ -113,24 +114,24 @@ function getPalette(theme: HubTheme, variant: BackdropVariant) {
 
   if (theme === "dark") {
     return {
-      // Pure Dusk Slate-Sapphire -> Luminous Ice-Periwinkle (ZERO green, ZERO purple-neon)
-      base: new Color(isEcho ? "#151722" : "#0e1019"),
-      lobeA: new Color("#1c2448"),
-      lobeB: new Color("#384c96"),
-      lobeC: new Color("#9fb4f8"),
-      intensity: isEcho ? 0.58 : 0.88,
-      frost: isEcho ? 0.052 : 0.072,
+      // Restrained Dusk Obsidian -> Quiet Indigo -> Muted Sapphire -> Subtle Periwinkle-Silver
+      base: new Color(isEcho ? "#151722" : "#0e1018"),
+      lobeA: new Color("#19203a"),
+      lobeB: new Color("#283566"),
+      lobeC: new Color("#7386cc"),
+      intensity: isEcho ? 0.34 : 0.48,
+      frost: isEcho ? 0.022 : 0.032,
     };
   }
 
   return {
-    // Refract Mineral Gallery -> Clearly visible Ice Cobalt + Cool Steel-Blue + Pearlescent sheen
-    base: new Color(isEcho ? "#eef2f8" : "#f5f7fc"),
-    lobeA: new Color("#c7dbf8"),
-    lobeB: new Color("#b4cdf3"),
-    lobeC: new Color("#7096e6"),
-    intensity: isEcho ? 0.56 : 0.86,
-    frost: isEcho ? 0.036 : 0.048,
+    // Crisp Refract Porcelain -> Airy Ice Mist -> Delicate Mineral Cobalt (stays unmistakably light)
+    base: new Color(isEcho ? "#eff2f8" : "#f6f8fb"),
+    lobeA: new Color("#e1eaf7"),
+    lobeB: new Color("#cfdef5"),
+    lobeC: new Color("#93b0e4"),
+    intensity: isEcho ? 0.36 : 0.50,
+    frost: isEcho ? 0.016 : 0.022,
   };
 }
 
@@ -186,7 +187,7 @@ export function FrostedPrismCanvas({ theme, variant = "hero" }: FrostedPrismCanv
       uniforms: {
         uTime: { value: 0 },
         uResolution: { value: [container.clientWidth || 1, container.clientHeight || 1] },
-        uMouse: { value: [0.56, 0.44] },
+        uMouse: { value: [0.58, 0.46] },
         uBase: { value: pal.base },
         uLobeA: { value: pal.lobeA },
         uLobeB: { value: pal.lobeB },
@@ -207,8 +208,8 @@ export function FrostedPrismCanvas({ theme, variant = "hero" }: FrostedPrismCanv
     };
     resize();
 
-    const targetMouse = { x: 0.56, y: 0.44 };
-    const currentMouse = { x: 0.56, y: 0.44 };
+    const targetMouse = { x: 0.58, y: 0.46 };
+    const currentMouse = { x: 0.58, y: 0.46 };
     const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
     const handlePointerMove = (event: PointerEvent) => {
