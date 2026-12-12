@@ -2,23 +2,20 @@
 
 import { useEffect, useRef, useState } from "react";
 import { MotionConfig, motion } from "motion/react";
-import { ArrowDownRight, Layers, Moon, Pause, Play, Sparkles, Sun, Waves } from "lucide-react";
+import { ArrowDownRight, Layers, Moon, Pause, Play, Sun } from "lucide-react";
 import { HubBotWidget } from "@/components/HubBotWidget";
 import { ProjectShowcaseSection } from "@/components/ProjectShowcaseSection";
 import { WhiteLabelDemoSection } from "@/components/WhiteLabelDemoSection";
-import { HeroShaderBackdrop } from "@/components/motion/HeroShaderBackdrop";
+import { FrostedPrismBackdrop } from "@/components/motion/FrostedPrismBackdrop";
+import type { HubTheme } from "@/components/motion/FrostedPrismCanvas";
 import { LenisSmoothScroll } from "@/components/motion/LenisSmoothScroll";
 import { ShowreelTiltStage } from "@/components/motion/ShowreelTiltStage";
-import { MOTION_MODES, type HubTheme, type MotionMode } from "@/components/motion/types";
 import { siteConfig } from "@/config/site.config";
 
 const THEME_STORAGE_KEY = "estudio_hub_theme_v1";
-const MOTION_STORAGE_KEY = "estudio_hub_motion_mode_v1";
-const SPRING_PILL = { type: "spring" as const, duration: 0.34, bounce: 0.14 };
 
 export function HubClient() {
   const [theme, setTheme] = useState<HubTheme>("dark");
-  const [motionMode, setMotionMode] = useState<MotionMode>("refract");
   const [isPlaying, setIsPlaying] = useState(true);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -30,12 +27,8 @@ export function HubClient() {
         setTheme(savedTheme);
         document.documentElement.setAttribute("data-theme", savedTheme);
       }
-      const savedMode = window.localStorage.getItem(MOTION_STORAGE_KEY);
-      if (savedMode === "refract" || savedMode === "agency") {
-        setMotionMode(savedMode);
-      }
     } catch {
-      // Keep defaults
+      // Keep default dark Dusk theme
     }
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -56,15 +49,6 @@ export function HubClient() {
     }
   };
 
-  const selectMotionMode = (next: MotionMode) => {
-    setMotionMode(next);
-    try {
-      window.localStorage.setItem(MOTION_STORAGE_KEY, next);
-    } catch {
-      // Ignore storage errors
-    }
-  };
-
   const toggleVideo = () => {
     const video = videoRef.current;
     if (!video) return;
@@ -77,21 +61,20 @@ export function HubClient() {
     }
   };
 
-  const activeMeta = MOTION_MODES[motionMode];
-
   return (
     <MotionConfig reducedMotion="user">
-      <LenisSmoothScroll enabled={motionMode === "agency"} paused={isDrawerOpen} />
+      <LenisSmoothScroll enabled paused={isDrawerOpen} />
 
-      <div className="min-h-[100svh]" data-motion-mode={motionMode}>
+      <div className="min-h-[100svh]">
+        {/* Acto 1: Hero con shader Frosted Prism interactivo */}
         <div className="hero-canvas">
-          <HeroShaderBackdrop theme={theme} mode={motionMode} />
+          <FrostedPrismBackdrop theme={theme} variant="hero" />
 
           <header className="sticky top-0 z-40 pt-[var(--space-md)]">
             <div className="hub-container">
               <nav
                 aria-label="Navegación principal del portafolio"
-                className="nav-glass flex min-h-16 items-center justify-between gap-[var(--space-sm)] px-[var(--space-sm)] sm:gap-[var(--space-md)] sm:px-[var(--space-lg)]"
+                className="nav-glass flex min-h-16 items-center justify-between gap-[var(--space-md)] px-[var(--space-md)] sm:px-[var(--space-lg)]"
               >
                 <a
                   href="#inicio"
@@ -110,54 +93,12 @@ export function HubClient() {
                 </a>
 
                 <div className="flex shrink-0 items-center gap-[var(--space-xs)] sm:gap-[var(--space-sm)]">
-                  <a href="#proyectos" className="nav-link hidden lg:inline-flex">
+                  <a href="#proyectos" className="nav-link hidden md:inline-flex">
                     Proyectos
                   </a>
-                  <a href="#arquitectura" className="nav-link hidden lg:inline-flex">
+                  <a href="#arquitectura" className="nav-link hidden md:inline-flex">
                     Arquitectura
                   </a>
-
-                  {/* Dual Visual Mode Switcher (Option 1 vs Option 2) */}
-                  <div
-                    role="group"
-                    aria-label="Modo de efectos y animaciones"
-                    className="mode-switcher"
-                  >
-                    {(["refract", "agency"] as const).map((modeId) => {
-                      const item = MOTION_MODES[modeId];
-                      const active = motionMode === modeId;
-                      return (
-                        <button
-                          key={modeId}
-                          type="button"
-                          onClick={() => selectMotionMode(modeId)}
-                          aria-pressed={active}
-                          aria-label={`Activar ${item.engineLabel}`}
-                          title={item.engineLabel}
-                          className={`mode-pill ${active ? "mode-pill--active" : ""}`}
-                        >
-                          {active && (
-                            <motion.span
-                              layoutId="hub-motion-mode-pill"
-                              transition={SPRING_PILL}
-                              aria-hidden="true"
-                              className="absolute inset-0 rounded-full bg-[var(--color-accent)]"
-                            />
-                          )}
-                          <span className="relative z-10 inline-flex items-center gap-1.5">
-                            {modeId === "refract" ? (
-                              <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                            ) : (
-                              <Waves className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                            )}
-                            <span className="sm:hidden">{item.shortLabel}</span>
-                            <span className="hidden sm:inline">{item.label}</span>
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-
                   <button
                     type="button"
                     onClick={toggleTheme}
@@ -169,12 +110,12 @@ export function HubClient() {
                     {theme === "dark" ? (
                       <>
                         <Sun className="h-4 w-4 shrink-0" aria-hidden="true" />
-                        <span className="hidden md:inline">Refract claro</span>
+                        <span className="hidden sm:inline">Refract claro</span>
                       </>
                     ) : (
                       <>
                         <Moon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                        <span className="hidden md:inline">Dusk oscuro</span>
+                        <span className="hidden sm:inline">Dusk oscuro</span>
                       </>
                     )}
                   </button>
@@ -230,14 +171,14 @@ export function HubClient() {
                   </div>
                 </motion.div>
 
-                {/* Master Showreel Video Stage with 3D Tilt + accessible Play/Pause control */}
+                {/* Master Showreel Video Stage with 3D Tilt + Gaussian Blur Reflection */}
                 <motion.div
                   initial={{ opacity: 0, y: 14, scale: 0.985 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   transition={{ duration: 0.5, delay: 0.06, ease: [0.23, 1, 0.32, 1] }}
                   className="flex flex-col gap-[var(--space-xs)]"
                 >
-                  <ShowreelTiltStage mode={motionMode}>
+                  <ShowreelTiltStage>
                     <video
                       ref={videoRef}
                       src={siteConfig.showreel.src}
@@ -265,12 +206,9 @@ export function HubClient() {
                     </button>
                   </ShowreelTiltStage>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-[0.8125rem] text-[var(--color-muted)]">
-                    <p>{siteConfig.showreel.caption}</p>
-                    <p className="font-medium text-[var(--color-accent-text)]">
-                      {activeMeta.engineLabel}
-                    </p>
-                  </div>
+                  <p className="text-[0.8125rem] text-[var(--color-muted)]">
+                    {siteConfig.showreel.caption}
+                  </p>
                 </motion.div>
               </div>
             </div>
@@ -278,11 +216,10 @@ export function HubClient() {
         </div>
 
         <main>
-          <ProjectShowcaseSection
-            motionMode={motionMode}
-            onDrawerOpenChange={setIsDrawerOpen}
-          />
-          <WhiteLabelDemoSection motionMode={motionMode} />
+          {/* Acto 2: Proyectos con Spotlight de color por nicho */}
+          <ProjectShowcaseSection onDrawerOpenChange={setIsDrawerOpen} />
+          {/* Acto 3: Arquitectura White-Label con eco esmerilado + Spotlight */}
+          <WhiteLabelDemoSection theme={theme} />
         </main>
 
         <footer className="border-t border-[var(--color-rule)] bg-[var(--color-paper)] py-[var(--space-2xl)]">

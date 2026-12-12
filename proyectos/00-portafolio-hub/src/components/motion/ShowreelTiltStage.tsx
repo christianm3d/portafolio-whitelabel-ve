@@ -1,33 +1,30 @@
 "use client";
 
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { motion, useMotionTemplate, useMotionValue, useSpring } from "motion/react";
-import type { MotionMode } from "./types";
+import { motion, useMotionValue, useSpring } from "motion/react";
 
 interface ShowreelTiltStageProps {
-  mode: MotionMode;
   children: ReactNode;
 }
 
-const SPRING_CONFIG = { stiffness: 210, damping: 24, mass: 0.7 };
+const TILT_SPRING = { stiffness: 190, damping: 24, mass: 0.75 };
+const ORB_SPRING = { stiffness: 135, damping: 26, mass: 0.85 };
 
-export function ShowreelTiltStage({ mode, children }: ShowreelTiltStageProps) {
+export function ShowreelTiltStage({ children }: ShowreelTiltStageProps) {
   const frameRef = useRef<HTMLDivElement | null>(null);
   const [interactive, setInteractive] = useState(false);
 
   const rotateXRaw = useMotionValue(0);
   const rotateYRaw = useMotionValue(0);
-  const glareX = useMotionValue(50);
-  const glareY = useMotionValue(50);
-  const glareOpacityRaw = useMotionValue(0);
+  const orbXRaw = useMotionValue(0);
+  const orbYRaw = useMotionValue(0);
+  const sheenOpacityRaw = useMotionValue(0);
 
-  const rotateX = useSpring(rotateXRaw, SPRING_CONFIG);
-  const rotateY = useSpring(rotateYRaw, SPRING_CONFIG);
-  const glareOpacity = useSpring(glareOpacityRaw, { stiffness: 180, damping: 26 });
-
-  const glareBg = useMotionTemplate`radial-gradient(360px circle at ${glareX}% ${glareY}%, oklch(98% 0.02 268 / ${
-    mode === "agency" ? "0.22" : "0.14"
-  }), transparent 72%)`;
+  const rotateX = useSpring(rotateXRaw, TILT_SPRING);
+  const rotateY = useSpring(rotateYRaw, TILT_SPRING);
+  const orbX = useSpring(orbXRaw, ORB_SPRING);
+  const orbY = useSpring(orbYRaw, ORB_SPRING);
+  const sheenOpacity = useSpring(sheenOpacityRaw, { stiffness: 160, damping: 28 });
 
   useEffect(() => {
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -35,25 +32,25 @@ export function ShowreelTiltStage({ mode, children }: ShowreelTiltStageProps) {
     setInteractive(fine && !reduced);
   }, []);
 
-  const maxTilt = mode === "agency" ? 5 : 3.2;
-
   const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     if (!interactive || !frameRef.current) return;
     const rect = frameRef.current.getBoundingClientRect();
-    const px = (event.clientX - rect.left) / rect.width;
-    const py = (event.clientY - rect.top) / rect.height;
+    const relX = event.clientX - rect.left;
+    const relY = event.clientY - rect.top;
+    const px = relX / rect.width;
+    const py = relY / rect.height;
 
-    rotateYRaw.set((px - 0.5) * maxTilt * 2);
-    rotateXRaw.set((0.5 - py) * maxTilt * 2);
-    glareX.set(px * 100);
-    glareY.set(py * 100);
-    glareOpacityRaw.set(1);
+    rotateYRaw.set((px - 0.5) * 7.6);
+    rotateXRaw.set((0.5 - py) * 7.6);
+    orbXRaw.set(relX - 180);
+    orbYRaw.set(relY - 180);
+    sheenOpacityRaw.set(1);
   };
 
   const handlePointerLeave = () => {
     rotateXRaw.set(0);
     rotateYRaw.set(0);
-    glareOpacityRaw.set(0);
+    sheenOpacityRaw.set(0);
   };
 
   return (
@@ -66,12 +63,19 @@ export function ShowreelTiltStage({ mode, children }: ShowreelTiltStageProps) {
         className="stage-frame relative aspect-video w-full will-change-transform"
       >
         {children}
+
+        {/* True Gaussian-blurred frosted glass sheen following pointer smoothly */}
         {interactive && (
           <motion.div
             aria-hidden="true"
-            style={{ background: glareBg, opacity: glareOpacity }}
-            className="pointer-events-none absolute inset-0 z-10 rounded-[var(--radius-card)]"
-          />
+            style={{ opacity: sheenOpacity }}
+            className="pointer-events-none absolute inset-0 z-10 overflow-hidden rounded-[var(--radius-card)]"
+          >
+            <motion.div
+              style={{ x: orbX, y: orbY }}
+              className="showreel-gaussian-orb h-[360px] w-[360px] rounded-full will-change-transform"
+            />
+          </motion.div>
         )}
       </motion.div>
     </div>

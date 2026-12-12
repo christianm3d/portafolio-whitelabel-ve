@@ -3,29 +3,32 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Code2, MessageCircle, Palette } from "lucide-react";
+import { FrostedPrismBackdrop } from "@/components/motion/FrostedPrismBackdrop";
+import type { HubTheme } from "@/components/motion/FrostedPrismCanvas";
 import { SpotlightSurface } from "@/components/motion/SpotlightSurface";
-import type { MotionMode } from "@/components/motion/types";
 import { siteConfig, type DemoProjectSpec } from "@/config/site.config";
 
 interface WhiteLabelDemoSectionProps {
-  motionMode: MotionMode;
+  theme: HubTheme;
 }
 
 const SPRING_TAB = { type: "spring" as const, duration: 0.34, bounce: 0.14 };
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 
-export function WhiteLabelDemoSection({ motionMode }: WhiteLabelDemoSectionProps) {
+export function WhiteLabelDemoSection({ theme }: WhiteLabelDemoSectionProps) {
   const [selectedId, setSelectedId] = useState<DemoProjectSpec["id"]>("clinica");
   const active =
     siteConfig.projects.find((p) => p.id === selectedId) ?? siteConfig.projects[0]!;
-  const spotlightOn = motionMode === "agency";
 
   return (
     <section
       id="arquitectura"
-      className="band-paper-2 py-[var(--space-3xl)] md:py-[var(--space-section)]"
+      className="band-paper-2 relative overflow-clip py-[var(--space-3xl)] md:py-[var(--space-section)]"
     >
-      <div className="hub-container flex flex-col gap-[var(--space-xl)]">
+      {/* Acto 3: Eco sutil del vidrio esmerilado (se pausa automáticamente fuera del viewport) */}
+      <FrostedPrismBackdrop theme={theme} variant="echo" />
+
+      <div className="hub-container relative z-10 flex flex-col gap-[var(--space-xl)]">
         <div className="flex flex-col gap-[var(--space-lg)] lg:flex-row lg:items-end lg:justify-between">
           <div className="flex max-w-[50ch] flex-col gap-[var(--space-sm)]">
             <h2 className="section-heading">Una arquitectura White-Label adaptable en días</h2>
@@ -68,7 +71,7 @@ export function WhiteLabelDemoSection({ motionMode }: WhiteLabelDemoSectionProps
 
         <div className="grid grid-cols-1 gap-[var(--space-lg)] lg:grid-cols-3">
           <SpotlightSurface
-            enabled={spotlightOn}
+            enabled
             accentHex={active.accentHex}
             className="surface-panel flex flex-col gap-[var(--space-md)] p-[var(--space-lg)]"
           >
@@ -104,7 +107,7 @@ export function WhiteLabelDemoSection({ motionMode }: WhiteLabelDemoSectionProps
           </SpotlightSurface>
 
           <SpotlightSurface
-            enabled={spotlightOn}
+            enabled
             accentHex={active.accentHex}
             className="surface-panel flex flex-col gap-[var(--space-md)] p-[var(--space-lg)]"
           >
@@ -130,7 +133,7 @@ export function WhiteLabelDemoSection({ motionMode }: WhiteLabelDemoSectionProps
           </SpotlightSurface>
 
           <SpotlightSurface
-            enabled={spotlightOn}
+            enabled
             accentHex={active.accentHex}
             className="surface-panel flex flex-col gap-[var(--space-md)] p-[var(--space-lg)]"
           >

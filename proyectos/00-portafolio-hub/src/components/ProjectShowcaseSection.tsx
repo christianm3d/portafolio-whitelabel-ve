@@ -6,21 +6,16 @@ import { AnimatePresence, motion } from "motion/react";
 import { Drawer } from "vaul";
 import { Check, ExternalLink, Film, Monitor, Smartphone, X } from "lucide-react";
 import { SpotlightSurface } from "@/components/motion/SpotlightSurface";
-import type { MotionMode } from "@/components/motion/types";
 import { siteConfig, type DemoProjectSpec } from "@/config/site.config";
 
 interface ProjectShowcaseSectionProps {
-  motionMode: MotionMode;
   onDrawerOpenChange?: (open: boolean) => void;
 }
 
 const SPRING_TAB = { type: "spring" as const, duration: 0.34, bounce: 0.14 };
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 
-export function ProjectShowcaseSection({
-  motionMode,
-  onDrawerOpenChange,
-}: ProjectShowcaseSectionProps) {
+export function ProjectShowcaseSection({ onDrawerOpenChange }: ProjectShowcaseSectionProps) {
   const [activeTabByProject, setActiveTabByProject] = useState<Record<string, string>>({
     clinica: "hero",
     manicure: "hero",
@@ -55,7 +50,7 @@ export function ProjectShowcaseSection({
               <motion.article
                 key={project.id}
                 id={`proyecto-${project.id}`}
-                initial={motionMode === "agency" ? { opacity: 0, y: 18 } : false}
+                initial={{ opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.12 }}
                 transition={{ duration: 0.44, ease: EASE_OUT }}
@@ -126,7 +121,7 @@ export function ProjectShowcaseSection({
                   </div>
                 </div>
 
-                {/* Multi-Screen Real Capture Explorer with Spring Tab Indicator + Crossfade */}
+                {/* Multi-Screen Real Capture Explorer with Niche Spotlight + Spring Tabs */}
                 <div className="flex min-w-0 flex-col gap-[var(--space-md)]">
                   <div
                     role="tablist"
@@ -171,7 +166,7 @@ export function ProjectShowcaseSection({
 
                   <figure className="flex flex-col gap-[var(--space-sm)]">
                     <SpotlightSurface
-                      enabled={motionMode === "agency"}
+                      enabled
                       accentHex={project.accentHex}
                       className={`well-surface flex items-center justify-center overflow-hidden ${
                         isMobileShot ? "p-[var(--space-lg)]" : "p-0"
@@ -184,7 +179,7 @@ export function ProjectShowcaseSection({
                           animate={{ opacity: 1, scale: 1 }}
                           exit={{ opacity: 0, scale: 0.99 }}
                           transition={{ duration: 0.2, ease: EASE_OUT }}
-                          className={isMobileShot ? "w-full flex justify-center" : "w-full"}
+                          className={isMobileShot ? "flex w-full justify-center" : "w-full"}
                         >
                           {isMobileShot ? (
                             <div className="relative aspect-[390/844] w-[min(100%,17rem)] overflow-hidden rounded-[var(--radius-card)] shadow-[var(--shadow-stage)]">

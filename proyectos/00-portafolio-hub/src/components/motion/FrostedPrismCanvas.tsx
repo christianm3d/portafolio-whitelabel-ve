@@ -2,10 +2,13 @@
 
 import { useEffect, useRef } from "react";
 import { Color, Mesh, Program, Renderer, Triangle } from "ogl";
-import type { HubTheme } from "./types";
 
-interface OglPrismBackgroundProps {
+export type HubTheme = "dark" | "light";
+export type BackdropVariant = "hero" | "echo";
+
+interface FrostedPrismCanvasProps {
   theme: HubTheme;
+  variant?: BackdropVariant;
 }
 
 const VERTEX_SHADER = /* glsl */ `
@@ -25,12 +28,42 @@ const FRAGMENT_SHADER = /* glsl */ `
   uniform vec2 uResolution;
   uniform vec2 uMouse;
   uniform vec3 uBase;
-  uniform vec3 uWaveA;
-  uniform vec3 uWaveB;
-  uniform vec3 uWaveC;
-  uniform float uStrength;
+  uniform vec3 uLobeA;
+  uniform vec3 uLobeB;
+  uniform vec3 uLobeC;
+  uniform float uIntensity;
+  uniform float uFrost;
 
   varying vec2 vUv;
+
+  float hash(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
+  }
+
+  float noise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    float a = hash(i);
+    float b = hash(i + vec2(1.0, 0.0));
+    float c = hash(i + vec2(0.0, 1.0));
+    float d = hash(i + vec2(1.0, 1.0));
+    return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+  }
+
+  float fbm(vec2 p) {
+    float v = 0.0;
+    float amp = 0.5;
+    mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
+    for (int i = 0; i < 3; i++) {
+      v += amp * noise(p);
+      p = rot * p * 2.02;
+      amp *= 0.5;
+    }
+    return v;
+  }
 
   void main() {
     vec2 uv = vUv;
@@ -38,69 +71,88 @@ const FRAGMENT_SHADER = /* glsl */ `
     vec2 p = (uv - 0.5) * vec2(aspect, 1.0);
     vec2 m = (uMouse - 0.5) * vec2(aspect, 1.0);
 
-    float t = uTime * 0.28;
+    float t = uTime * 0.22;
 
-    // Gentle cursor field (subtle gravitational bend on silk ribbons)
-    float distMouse = length(p - m);
-    float mousePull = exp(-distMouse * 2.4) * 0.16;
+    // Frosted-glass optical micro-refraction (breaks up flat/smooth look)
+    float fineFrost = hash(gl_FragCoord.xy + fract(uTime * 0.13)) - 0.5;
+    float softFrost = fbm(p * 3.8 + vec2(t * 0.25, -t * 0.18)) - 0.5;
+    vec2 warp = p + vec2(
+      fbm(p * 1.6 + vec2(t * 0.4, 0.0)) - 0.5,
+      fbm(p * 1.6 + vec2(0.0, -t * 0.35) + 4.2) - 0.5
+    ) * 0.36;
 
-    // Flowing silk wave interference
-    float w1 = sin(p.x * 2.4 + t + sin(p.y * 1.8 - t * 0.7) + mousePull * 2.0);
-    float w2 = cos(p.y * 2.8 - t * 0.85 + cos(p.x * 2.1 + t * 0.55) - mousePull * 1.6);
-    float ribbon = sin((p.x * 1.5 - p.y * 1.2) * 2.6 + w1 * 0.85 + w2 * 0.65 + t * 0.5);
+    // Broad Gaussian-like diffused luminous lobes (zero sharp edges)
+    vec2 c1 = vec2(-0.42 * aspect + sin(t * 0.8) * 0.22, 0.18 + cos(t * 0.65) * 0.16);
+    vec2 c2 = vec2(0.36 * aspect + cos(t * 0.7) * 0.20, -0.14 + sin(t * 0.55) * 0.18);
+    vec2 c3 = vec2(0.04 * aspect + sin(t * 0.5) * 0.24, 0.28 + cos(t * 0.9) * 0.14);
 
-    float bandA = smoothstep(-0.35, 0.95, w1 * 0.5 + ribbon * 0.5);
-    float bandB = smoothstep(-0.25, 0.95, w2 * 0.5 - ribbon * 0.45);
-    float sheen = pow(clamp(0.5 + 0.5 * sin(ribbon * 2.2 + distMouse * 2.0 - t), 0.0, 1.0), 3.0);
+    float g1 = exp(-dot(warp - c1, warp - c1) * 1.45);
+    float g2 = exp(-dot(warp - c2, warp - c2) * 1.65);
+    float g3 = exp(-dot(warp - c3, warp - c3) * 2.15);
+
+    // Smooth pointer-tracking luminous refraction orb
+    float distM = length(p - m);
+    float mouseBloom = exp(-distM * distM * 2.8) * 0.78;
+    float mouseHalo = exp(-distM * distM * 0.95) * 0.34;
 
     vec3 col = uBase;
-    col = mix(col, uWaveA, bandA * uStrength * 0.58);
-    col = mix(col, uWaveB, bandB * uStrength * 0.46);
-    col = mix(col, uWaveC, sheen * uStrength * 0.36 + mousePull * uStrength * 0.65);
+    col = mix(col, uLobeA, clamp((g1 * 0.92 + mouseHalo) * uIntensity, 0.0, 1.0));
+    col = mix(col, uLobeB, clamp((g2 * 0.85 + g3 * 0.35) * uIntensity, 0.0, 1.0));
+    col = mix(col, uLobeC, clamp((g3 * 0.46 + mouseBloom * 0.62) * uIntensity, 0.0, 0.85));
 
-    // Subtle filmic dither to prevent gradient banding
-    float grain = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
-    col += grain * 0.012;
+    // Tactile frosted glass surface texture (soft organic clouding + fine matte grain)
+    col += softFrost * (uFrost * 0.55);
+    col += fineFrost * uFrost;
 
     gl_FragColor = vec4(col, 1.0);
   }
 `;
 
-function getPalette(theme: HubTheme) {
+function getPalette(theme: HubTheme, variant: BackdropVariant) {
+  const isEcho = variant === "echo";
+
   if (theme === "dark") {
     return {
-      base: new Color("#0f1119"),
-      waveA: new Color("#293463"),
-      waveB: new Color("#193e47"),
-      waveC: new Color("#98a8f2"),
-      strength: 0.76,
+      // Pure Dusk Slate-Sapphire -> Luminous Ice-Periwinkle (ZERO green, ZERO purple-neon)
+      base: new Color(isEcho ? "#151722" : "#0e1019"),
+      lobeA: new Color("#1c2448"),
+      lobeB: new Color("#384c96"),
+      lobeC: new Color("#9fb4f8"),
+      intensity: isEcho ? 0.58 : 0.88,
+      frost: isEcho ? 0.052 : 0.072,
     };
   }
+
   return {
-    base: new Color("#f6f8fb"),
-    waveA: new Color("#dce8fa"),
-    waveB: new Color("#d5eef2"),
-    waveC: new Color("#8baae6"),
-    strength: 0.52,
+    // Refract Mineral Gallery -> Clearly visible Ice Cobalt + Cool Steel-Blue + Pearlescent sheen
+    base: new Color(isEcho ? "#eef2f8" : "#f5f7fc"),
+    lobeA: new Color("#c7dbf8"),
+    lobeB: new Color("#b4cdf3"),
+    lobeC: new Color("#7096e6"),
+    intensity: isEcho ? 0.56 : 0.86,
+    frost: isEcho ? 0.036 : 0.048,
   };
 }
 
-export function OglPrismBackground({ theme }: OglPrismBackgroundProps) {
+export function FrostedPrismCanvas({ theme, variant = "hero" }: FrostedPrismCanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const programRef = useRef<Program | null>(null);
   const themeRef = useRef<HubTheme>(theme);
+  const variantRef = useRef<BackdropVariant>(variant);
   themeRef.current = theme;
+  variantRef.current = variant;
 
   useEffect(() => {
     const program = programRef.current;
     if (!program) return;
-    const pal = getPalette(theme);
+    const pal = getPalette(theme, variant);
     program.uniforms.uBase.value = pal.base;
-    program.uniforms.uWaveA.value = pal.waveA;
-    program.uniforms.uWaveB.value = pal.waveB;
-    program.uniforms.uWaveC.value = pal.waveC;
-    program.uniforms.uStrength.value = pal.strength;
-  }, [theme]);
+    program.uniforms.uLobeA.value = pal.lobeA;
+    program.uniforms.uLobeB.value = pal.lobeB;
+    program.uniforms.uLobeC.value = pal.lobeC;
+    program.uniforms.uIntensity.value = pal.intensity;
+    program.uniforms.uFrost.value = pal.frost;
+  }, [theme, variant]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -126,7 +178,7 @@ export function OglPrismBackground({ theme }: OglPrismBackgroundProps) {
     container.appendChild(gl.canvas);
 
     const geometry = new Triangle(gl);
-    const pal = getPalette(themeRef.current);
+    const pal = getPalette(themeRef.current, variantRef.current);
 
     const program = new Program(gl, {
       vertex: VERTEX_SHADER,
@@ -134,12 +186,13 @@ export function OglPrismBackground({ theme }: OglPrismBackgroundProps) {
       uniforms: {
         uTime: { value: 0 },
         uResolution: { value: [container.clientWidth || 1, container.clientHeight || 1] },
-        uMouse: { value: [0.5, 0.45] },
+        uMouse: { value: [0.56, 0.44] },
         uBase: { value: pal.base },
-        uWaveA: { value: pal.waveA },
-        uWaveB: { value: pal.waveB },
-        uWaveC: { value: pal.waveC },
-        uStrength: { value: pal.strength },
+        uLobeA: { value: pal.lobeA },
+        uLobeB: { value: pal.lobeB },
+        uLobeC: { value: pal.lobeC },
+        uIntensity: { value: pal.intensity },
+        uFrost: { value: pal.frost },
       },
     });
     programRef.current = program;
@@ -154,14 +207,15 @@ export function OglPrismBackground({ theme }: OglPrismBackgroundProps) {
     };
     resize();
 
-    const targetMouse = { x: 0.5, y: 0.45 };
-    const currentMouse = { x: 0.5, y: 0.45 };
+    const targetMouse = { x: 0.56, y: 0.44 };
+    const currentMouse = { x: 0.56, y: 0.44 };
     const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
     const handlePointerMove = (event: PointerEvent) => {
       if (!finePointer) return;
       const rect = container.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return;
+      if (event.clientY < rect.top - 120 || event.clientY > rect.bottom + 120) return;
       targetMouse.x = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
       targetMouse.y = Math.min(1, Math.max(0, 1 - (event.clientY - rect.top) / rect.height));
     };
@@ -193,8 +247,8 @@ export function OglPrismBackground({ theme }: OglPrismBackgroundProps) {
       if (!visible) return;
 
       elapsed += dt;
-      currentMouse.x += (targetMouse.x - currentMouse.x) * 0.06;
-      currentMouse.y += (targetMouse.y - currentMouse.y) * 0.06;
+      currentMouse.x += (targetMouse.x - currentMouse.x) * 0.055;
+      currentMouse.y += (targetMouse.y - currentMouse.y) * 0.055;
 
       program.uniforms.uTime.value = elapsed;
       program.uniforms.uMouse.value = [currentMouse.x, currentMouse.y];
