@@ -1,0 +1,193 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Calculator, Heart, MessageCircle } from "lucide-react";
+import { Toaster, toast } from "sonner";
+import { HeroSection } from "@/components/HeroSection";
+import { LookbookSection } from "@/components/LookbookSection";
+import { Navbar } from "@/components/Navbar";
+import { PoliciesLocationSection } from "@/components/PoliciesLocationSection";
+import { QuoteBuilderSection } from "@/components/QuoteBuilderSection";
+import { WebBotWidget } from "@/components/WebBotWidget";
+import { siteConfig, type LookbookItem } from "@/config/site.config";
+import type { BcvRateResult } from "@/lib/pricing";
+
+const FAVORITES_STORAGE_KEY = "atelier_nude_favorites_v1";
+
+export function AtelierPageClient() {
+  const [bcv, setBcv] = useState<BcvRateResult>({
+    rate: null,
+    updatedAt: null,
+    source: null,
+  });
+  const [favorites, setFavorites] = useState<string[]>([]);
+  const [selectedDesign, setSelectedDesign] = useState<LookbookItem | null>(
+    siteConfig.lookbook[1] ?? null,
+  );
+  const [drawerDesign, setDrawerDesign] = useState<LookbookItem | null>(null);
+  const [botOpen, setBotOpen] = useState(false);
+
+  // Hydrate favorites from localStorage and handle ?design=set-XX deep-links
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(FAVORITES_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as unknown;
+        if (Array.isArray(parsed)) {
+          setFavorites(parsed.filter((id): id is string => typeof id === "string").slice(0, 3));
+        }
+      }
+    } catch {
+      // Ignore storage read issues
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const deepLinkId = params.get("design");
+    if (deepLinkId) {
+      const matched = siteConfig.lookbook.find(
+        (item) =>
+          item.id.toLowerCase() === deepLinkId.toLowerCase() ||
+          item.code.toLowerCase() === deepLinkId.toLowerCase(),
+      );
+      if (matched) {
+        setSelectedDesign(matched);
+        setDrawerDesign(matched);
+      }
+    }
+  }, []);
+
+  // Fetch BCV rate once cleanly
+  useEffect(() => {
+    let active = true;
+    void fetch("/api/bcv-rate")
+      .then((res) => (res.ok ? (res.json() as Promise<BcvRateResult>) : null))
+      .then((data) => {
+        if (active && data && typeof data.rate === "number" && data.rate > 0) {
+          setBcv(data);
+        }
+      })
+      .catch(() => {
+        // Safe fallback remains active
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleToggleFavorite = (designId: string) => {
+    setFavorites((prev) => {
+      let next: string[];
+      if (prev.includes(designId)) {
+        next = prev.filter((id) => id !== designId);
+      } else if (prev.length >= 3) {
+        toast.info("Puedes guardar hasta 3 diseños favoritos para comparar.");
+        return prev;
+      } else {
+        next = [...prev, designId];
+      }
+
+      try {
+        window.localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage write issues
+      }
+      return next;
+    });
+  };
+
+  const handleJumpToQuote = () => {
+    const target = document.getElementById("cotizar");
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
+  return (
+    <div className="min-h-[100svh] pb-20 md:pb-0">
+      <Toaster position="top-center" richColors />
+
+      <div className="hero-canvas">
+        <Navbar />
+        <HeroSection bcv={bcv} />
+      </div>
+
+      <main>
+        <LookbookSection
+          bcv={bcv}
+          favorites={favorites}
+          onToggleFavorite={handleToggleFavorite}
+          onSelectDesignForQuote={setSelectedDesign}
+          activeDrawerDesign={drawerDesign}
+          onOpenDrawerDesign={setDrawerDesign}
+        />
+        <QuoteBuilderSection
+          selectedDesign={selectedDesign}
+          onSelectDesign={setSelectedDesign}
+          bcv={bcv}
+        />
+        <PoliciesLocationSection />
+      </main>
+
+      <footer className="border-t border-[var(--color-rule)] bg-[var(--color-paper)] py-[var(--space-2xl)]">
+        <div className="atelier-container flex flex-col gap-[var(--space-lg)] md:flex-row md:items-end md:justify-between">
+          <div className="flex max-w-[48ch] flex-col gap-[var(--space-xs)]">
+            <p className="text-[1.125rem] font-medium tracking-[-0.015em] text-[var(--color-ink)]">
+              {siteConfig.brand.name}
+            </p>
+            <p className="text-[0.875rem] text-[var(--color-ink-2)]">
+              {siteConfig.brand.zone}, {siteConfig.brand.city}. Instagram:{" "}
+              {siteConfig.contact.instagram}.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-[var(--space-md)] text-[0.875rem]">
+            <a href="#catalogo" className="text-[var(--color-ink-2)] hover:text-[var(--color-ink)]">
+              Catálogo
+            </a>
+            <a href="#cotizar" className="text-[var(--color-ink-2)] hover:text-[var(--color-ink)]">
+              Cotizador
+            </a>
+            <a href="#estudio" className="text-[var(--color-ink-2)] hover:text-[var(--color-ink)]">
+              Políticas y ubicación
+            </a>
+          </div>
+        </div>
+      </footer>
+
+      {/* Mobile Sticky Action Bar (< 768px) */}
+      <div className="mobile-sticky-bar fixed inset-x-0 bottom-0 z-40 border-t border-[var(--color-rule)] px-[var(--space-md)] py-[var(--space-xs)] md:hidden">
+        <div className="grid grid-cols-3 gap-[var(--space-xs)]">
+          <a
+            href="#catalogo"
+            className="btn-secondary min-h-12 w-full px-2 text-[0.8125rem]"
+          >
+            <Heart className="h-4 w-4 shrink-0 text-[var(--color-accent)]" aria-hidden="true" />
+            <span className="tabular-nums">Favoritos ({favorites.length})</span>
+          </a>
+          <button
+            type="button"
+            onClick={handleJumpToQuote}
+            className="btn-primary min-h-12 w-full px-2 text-[0.8125rem]"
+          >
+            <Calculator className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>Cotizar</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setBotOpen((prev) => !prev)}
+            className="btn-secondary min-h-12 w-full px-2 text-[0.8125rem]"
+          >
+            <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>Ayuda</span>
+          </button>
+        </div>
+      </div>
+
+      <WebBotWidget
+        isOpen={botOpen}
+        onToggle={setBotOpen}
+        onJumpToQuote={handleJumpToQuote}
+      />
+    </div>
+  );
+}

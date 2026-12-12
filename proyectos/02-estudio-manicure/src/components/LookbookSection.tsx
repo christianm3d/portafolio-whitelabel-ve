@@ -1,0 +1,451 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
+import { Drawer } from "vaul";
+import { Clock, Heart, MessageCircle, Sparkles, X } from "lucide-react";
+import {
+  siteConfig,
+  type LookbookItem,
+  type NailStyle,
+  type NailTechnique,
+} from "@/config/site.config";
+import { formatDurationEs } from "@/lib/duration";
+import {
+  BCV_UNAVAILABLE_LABEL,
+  convertUsdToVes,
+  formatUsd,
+  formatVes,
+  type BcvRateResult,
+} from "@/lib/pricing";
+import {
+  buildFavoritesWhatsAppMessage,
+  buildWhatsAppUrl,
+} from "@/lib/whatsapp";
+
+const TECHNIQUE_LABELS: Record<"all" | NailTechnique, string> = {
+  all: "Todas las técnicas",
+  "rubber-base": "Rubber Base",
+  semipermanente: "Semipermanente",
+  "soft-gel": "Soft Gel",
+  acrilico: "Acrílico",
+  pedicure: "Pedicure",
+};
+
+const STYLE_LABELS: Record<"all" | NailStyle, string> = {
+  all: "Todos los estilos",
+  clean: "Clean",
+  french: "French",
+  chrome: "Chrome",
+  "nail-art": "Nail Art",
+};
+
+interface LookbookSectionProps {
+  bcv: BcvRateResult;
+  favorites: string[];
+  onToggleFavorite: (designId: string) => void;
+  onSelectDesignForQuote: (design: LookbookItem) => void;
+  activeDrawerDesign: LookbookItem | null;
+  onOpenDrawerDesign: (design: LookbookItem | null) => void;
+}
+
+export function LookbookSection({
+  bcv,
+  favorites,
+  onToggleFavorite,
+  onSelectDesignForQuote,
+  activeDrawerDesign,
+  onOpenDrawerDesign,
+}: LookbookSectionProps) {
+  const [technique, setTechnique] = useState<"all" | NailTechnique>("all");
+  const [styleFilter, setStyleFilter] = useState<"all" | NailStyle>("all");
+  const [parallaxOffset, setParallaxOffset] = useState(0);
+  const gridRef = useRef<HTMLDivElement | null>(null);
+
+  const filtered = useMemo(() => {
+    return siteConfig.lookbook.filter((item) => {
+      if (technique !== "all" && item.technique !== technique) return false;
+      if (styleFilter !== "all" && item.style !== styleFilter) return false;
+      return true;
+    });
+  }, [technique, styleFilter]);
+
+  // Subtle GPU-only alternating column parallax (±18px) on desktop >= 768px ONLY when >= 4 designs show
+  const parallaxEnabled = filtered.length >= 4;
+
+  useEffect(() => {
+    if (!parallaxEnabled || typeof window === "undefined") {
+      setParallaxOffset(0);
+      return;
+    }
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const desktopMq = window.matchMedia("(min-width: 768px)");
+    if (reducedMotion.matches || !desktopMq.matches) {
+      setParallaxOffset(0);
+      return;
+    }
+
+    let rafId = 0;
+    const handleScroll = () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        const el = gridRef.current;
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        const vh = window.innerHeight;
+        if (rect.bottom < 0 || rect.top > vh) return;
+        const progress = Math.max(0, Math.min(1, (vh - rect.top) / (vh + rect.height)));
+        const delta = Math.round((progress - 0.5) * 36); // ±18px
+        setParallaxOffset(delta);
+      });
+    };
+
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, [parallaxEnabled]);
+
+  const favoriteItems = useMemo(
+    () => siteConfig.lookbook.filter((item) => favorites.includes(item.id)),
+    [favorites],
+  );
+
+  const favoritesWhatsAppHref =
+    favoriteItems.length > 0
+      ? buildWhatsAppUrl(
+          siteConfig.contact.whatsappNumber,
+          buildFavoritesWhatsAppMessage(favoriteItems, siteConfig.brand.siteUrl),
+        )
+      : "#";
+
+  const handleCustomizeFromDrawer = (design: LookbookItem) => {
+    onSelectDesignForQuote(design);
+    onOpenDrawerDesign(null);
+    const target = document.getElementById("cotizar");
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
+  return (
+    <section
+      id="catalogo"
+      className="band-paper-2 py-[var(--space-3xl)] md:py-[var(--space-section)]"
+    >
+      <div className="atelier-container">
+        <div className="flex flex-col gap-[var(--space-lg)] lg:flex-row lg:items-end lg:justify-between">
+          <div className="flex max-w-[46ch] flex-col gap-[var(--space-sm)]">
+            <h2 className="section-heading">Catálogo visual de acabados</h2>
+            <p className="section-lead">
+              Toca cualquier diseño para ver qué incluye, guardarlo en tus favoritos o calcular el
+              precio real según tu largo.
+            </p>
+          </div>
+
+          {favoriteItems.length > 0 && (
+            <a
+              href={favoritesWhatsAppHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-primary w-fit"
+            >
+              <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>
+                Consultar {favoriteItems.length}{" "}
+                {favoriteItems.length === 1 ? "favorito" : "favoritos"} por WhatsApp
+              </span>
+            </a>
+          )}
+        </div>
+
+        {/* Combinable Technique + Style filter pills */}
+        <div className="mt-[var(--space-xl)] flex flex-col gap-[var(--space-sm)]">
+          <div
+            role="tablist"
+            aria-label="Filtrar por técnica"
+            className="flex flex-wrap items-center gap-[var(--space-xs)]"
+          >
+            {(["all", "rubber-base", "semipermanente", "soft-gel"] as const).map((key) => {
+              const active = technique === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setTechnique(key)}
+                  className={`filter-pill ${active ? "filter-pill--active" : ""}`}
+                >
+                  {TECHNIQUE_LABELS[key]}
+                </button>
+              );
+            })}
+          </div>
+
+          <div
+            role="tablist"
+            aria-label="Filtrar por estilo"
+            className="flex flex-wrap items-center gap-[var(--space-xs)]"
+          >
+            {(Object.keys(STYLE_LABELS) as Array<"all" | NailStyle>).map((key) => {
+              const active = styleFilter === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setStyleFilter(key)}
+                  className={`filter-pill filter-pill--subtle ${active ? "filter-pill--active" : ""}`}
+                >
+                  {STYLE_LABELS[key]}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Lookbook Grid */}
+        {filtered.length === 0 ? (
+          <div className="mt-[var(--space-xl)] border-t border-[var(--color-rule)] pt-[var(--space-lg)]">
+            <p className="text-[1rem] text-[var(--color-ink-2)]">
+              No hay diseños que combinen esa técnica y estilo. Puedes restablecer los filtros o
+              enviarnos tu foto de inspiración por el asistente.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setTechnique("all");
+                setStyleFilter("all");
+              }}
+              className="btn-secondary mt-[var(--space-md)]"
+            >
+              Ver todo el catálogo
+            </button>
+          </div>
+        ) : (
+          <div
+            ref={gridRef}
+            className="mt-[var(--space-xl)] grid grid-cols-1 gap-[var(--space-lg)] sm:grid-cols-2 lg:grid-cols-4"
+          >
+            {filtered.map((item, idx) => {
+              const isFav = favorites.includes(item.id);
+              const ves = convertUsdToVes(item.basePriceUsd, bcv.rate);
+              const yShift = parallaxEnabled
+                ? idx % 2 === 1
+                  ? parallaxOffset
+                  : -Math.round(parallaxOffset * 0.5)
+                : 0;
+
+              return (
+                <article
+                  key={item.id}
+                  style={
+                    parallaxEnabled && yShift !== 0
+                      ? { transform: `translate3d(0, ${yShift}px, 0)` }
+                      : undefined
+                  }
+                  className="lookbook-item flex flex-col gap-[var(--space-sm)]"
+                >
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={() => onOpenDrawerDesign(item)}
+                      className="stage-frame group relative block aspect-[4/5] w-full text-left"
+                      aria-label={`Ver detalles de ${item.title} (${item.code})`}
+                    >
+                      <Image
+                        src={item.image}
+                        alt={`${item.title} — ${TECHNIQUE_LABELS[item.technique]}`}
+                        fill
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                        className="object-cover object-center"
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="stage-scrim pointer-events-none absolute inset-0"
+                      />
+                    </button>
+
+                    {/* Favorite heart toggle */}
+                    <button
+                      type="button"
+                      onClick={() => onToggleFavorite(item.id)}
+                      aria-pressed={isFav}
+                      aria-label={
+                        isFav
+                          ? `Quitar ${item.title} de favoritos`
+                          : `Guardar ${item.title} en favoritos`
+                      }
+                      className={`fav-btn absolute top-[var(--space-sm)] right-[var(--space-sm)] ${
+                        isFav ? "fav-btn--active" : ""
+                      }`}
+                    >
+                      <Heart
+                        className={`h-4 w-4 ${isFav ? "fill-current" : ""}`}
+                        aria-hidden="true"
+                      />
+                    </button>
+
+                    {/* Subtle Dusk glass code/price strip */}
+                    <div className="chip-glass pointer-events-none absolute inset-x-[var(--space-sm)] bottom-[var(--space-sm)] flex items-center justify-between gap-2 px-[var(--space-sm)] py-2 text-[0.8125rem]">
+                      <span className="tabular-nums font-medium text-[var(--color-dark-ink)]">
+                        {item.code}
+                      </span>
+                      <span className="tabular-nums font-semibold text-[var(--color-dark-ink)]">
+                        {formatUsd(item.basePriceUsd)}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col gap-1 px-1">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <h3 className="text-[1.0625rem] font-medium tracking-[-0.015em] text-[var(--color-ink)]">
+                        {item.title}
+                      </h3>
+                    </div>
+                    <p className="text-[0.875rem] text-[var(--color-ink-2)]">
+                      {TECHNIQUE_LABELS[item.technique]} ({formatDurationEs(item.durationMin)})
+                    </p>
+                    <p className="tabular-nums text-[0.8125rem] text-[var(--color-muted)]">
+                      {ves !== null ? `Aprox. ${formatVes(ves)} BCV` : BCV_UNAVAILABLE_LABEL}
+                    </p>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Native tactile Vaul Drawer for inspecting a Lookbook design */}
+      <Drawer.Root
+        open={activeDrawerDesign !== null}
+        onOpenChange={(open) => {
+          if (!open) onOpenDrawerDesign(null);
+        }}
+      >
+        <Drawer.Portal>
+          <Drawer.Overlay className="drawer-overlay fixed inset-0 z-50" />
+          <Drawer.Content className="drawer-sheet fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[90svh] max-w-2xl flex-col outline-none">
+            <div className="mx-auto mt-3 mb-2 h-1.5 w-12 shrink-0 rounded-full bg-[var(--color-rule-strong)]" />
+            {activeDrawerDesign && (
+              <div className="flex flex-col gap-[var(--space-lg)] overflow-y-auto px-[var(--space-lg)] pb-[var(--space-xl)] pt-[var(--space-xs)]">
+                <div className="flex items-start justify-between gap-[var(--space-md)]">
+                  <div>
+                    <Drawer.Title className="text-[1.375rem] font-medium tracking-[-0.02em] text-[var(--color-ink)]">
+                      {activeDrawerDesign.title}
+                    </Drawer.Title>
+                    <Drawer.Description className="mt-1 text-[0.9375rem] text-[var(--color-ink-2)]">
+                      {activeDrawerDesign.code} ({TECHNIQUE_LABELS[activeDrawerDesign.technique]})
+                    </Drawer.Description>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onOpenDrawerDesign(null)}
+                    aria-label="Cerrar detalle del diseño"
+                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[var(--color-ink-2)] hover:bg-[var(--color-paper-2)]"
+                  >
+                    <X className="h-5 w-5" aria-hidden="true" />
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 gap-[var(--space-lg)] sm:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+                  <div className="stage-frame relative aspect-[4/5] w-full">
+                    <Image
+                      src={activeDrawerDesign.image}
+                      alt={activeDrawerDesign.title}
+                      fill
+                      sizes="(max-width: 640px) 90vw, 240px"
+                      className="object-cover"
+                    />
+                  </div>
+
+                  <div className="flex flex-col justify-between gap-[var(--space-md)]">
+                    <div className="flex flex-col gap-[var(--space-sm)]">
+                      <p className="text-[0.9375rem] leading-relaxed text-[var(--color-ink-2)]">
+                        {activeDrawerDesign.description}
+                      </p>
+
+                      <dl className="flex flex-col gap-2 border-t border-[var(--color-rule)] pt-[var(--space-sm)] text-[0.875rem]">
+                        <div className="flex items-baseline justify-between gap-2">
+                          <dt className="text-[var(--color-muted)]">Precio base</dt>
+                          <dd className="tabular-nums font-semibold text-[var(--color-ink)]">
+                            {formatUsd(activeDrawerDesign.basePriceUsd)}
+                          </dd>
+                        </div>
+                        <div className="flex items-baseline justify-between gap-2">
+                          <dt className="text-[var(--color-muted)]">Largo incluido</dt>
+                          <dd className="font-medium text-[var(--color-ink)]">
+                            {siteConfig.lengthSurcharges[activeDrawerDesign.lengthIncluded].label}
+                          </dd>
+                        </div>
+                        <div className="flex items-baseline justify-between gap-2">
+                          <dt className="text-[var(--color-muted)]">Tiempo en estudio</dt>
+                          <dd className="tabular-nums inline-flex items-center gap-1 font-medium text-[var(--color-ink)]">
+                            <Clock className="h-3.5 w-3.5 text-[var(--color-accent)]" aria-hidden="true" />
+                            <span>{formatDurationEs(activeDrawerDesign.durationMin)}</span>
+                          </dd>
+                        </div>
+                        {activeDrawerDesign.includedAddonIds &&
+                          activeDrawerDesign.includedAddonIds.length > 0 && (
+                            <div className="flex items-baseline justify-between gap-2">
+                              <dt className="text-[var(--color-muted)]">Efecto incluido</dt>
+                              <dd className="text-right font-medium text-[var(--color-accent)]">
+                                {activeDrawerDesign.includedAddonIds
+                                  .map(
+                                    (id) =>
+                                      siteConfig.addons.find((a) => a.id === id)?.label ?? id,
+                                  )
+                                  .join(", ")}{" "}
+                                ($0)
+                              </dd>
+                            </div>
+                          )}
+                      </dl>
+                    </div>
+
+                    <div className="flex flex-col gap-[var(--space-xs)]">
+                      <button
+                        type="button"
+                        onClick={() => handleCustomizeFromDrawer(activeDrawerDesign)}
+                        className="btn-primary w-full"
+                      >
+                        <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span>Personalizar y reservar este diseño</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => onToggleFavorite(activeDrawerDesign.id)}
+                        className="btn-secondary w-full"
+                      >
+                        <Heart
+                          className={`h-4 w-4 shrink-0 ${
+                            favorites.includes(activeDrawerDesign.id)
+                              ? "fill-current text-[var(--color-accent)]"
+                              : ""
+                          }`}
+                          aria-hidden="true"
+                        />
+                        <span>
+                          {favorites.includes(activeDrawerDesign.id)
+                            ? "Guardado en tus favoritos"
+                            : "Guardar en favoritos (máx. 3)"}
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </Drawer.Content>
+        </Drawer.Portal>
+      </Drawer.Root>
+    </section>
+  );
+}

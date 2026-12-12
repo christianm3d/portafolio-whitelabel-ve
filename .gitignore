@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# Next.js build & caches
+.next/
+out/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# Environment & secrets
+.env
+.env*.local
+
+# Tooling & local caches
+.impeccable/
+**/.hyperframes/cache/
+**/.hyperframes/artifacts/
+**/.hyperframes/video-state-lock/
+**/.hyperframes/*.bak
+coverage/
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

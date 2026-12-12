@@ -1,0 +1,16 @@
+{
+  "name": "estudio-web-whitelabel-porfolio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Orquestador local para el Hub del portafolio y las 3 demos White-Label independientes.",
+  "scripts": {
+    "dev": "concurrently -n hub,clinica,manicure,carniceria -c cyan,green,magenta,red \"npm --prefix proyectos/00-portafolio-hub run dev -- -p 3010\" \"npm --prefix proyectos/01-clinica-odontologica run dev -- -p 3011\" \"npm --prefix proyectos/02-estudio-manicure run dev -- -p 3012\" \"npm --prefix proyectos/03-carniceria-charcuteria run dev -- -p 3013\"",
+    "dev:hub": "npm --prefix proyectos/00-portafolio-hub run dev -- -p 3010",
+    "start": "concurrently -n hub,clinica,manicure,carniceria -c cyan,green,magenta,red \"npm --prefix proyectos/00-portafolio-hub run start -- -p 3010\" \"npm --prefix proyectos/01-clinica-odontologica run start -- -p 3011\" \"npm --prefix proyectos/02-estudio-manicure run start -- -p 3012\" \"npm --prefix proyectos/03-carniceria-charcuteria run start -- -p 3013\"",
+    "build:all": "npm --prefix proyectos/01-clinica-odontologica run build && npm --prefix proyectos/02-estudio-manicure run build && npm --prefix proyectos/03-carniceria-charcuteria run build && npm --prefix proyectos/00-portafolio-hub run build",
+    "test:all": "npm --prefix proyectos/01-clinica-odontologica test && npm --prefix proyectos/02-estudio-manicure test && npm --prefix proyectos/03-carniceria-charcuteria test && npm --prefix proyectos/00-portafolio-hub test"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

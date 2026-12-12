@@ -1,0 +1,121 @@
+"use client";
+
+import Image from "next/image";
+import { Calculator, CreditCard, MapPin, ShieldCheck, Sparkles } from "lucide-react";
+import { siteConfig } from "@/config/site.config";
+import { BCV_UNAVAILABLE_LABEL, type BcvRateResult } from "@/lib/pricing";
+
+interface HeroSectionProps {
+  bcv: BcvRateResult;
+}
+
+export function HeroSection({ bcv }: HeroSectionProps) {
+  const bcvStatusText =
+    typeof bcv.rate === "number"
+      ? `BCV hoy: Bs. ${bcv.rate.toFixed(2)}`
+      : BCV_UNAVAILABLE_LABEL;
+
+  return (
+    <section
+      id="inicio"
+      className="flex min-h-[calc(100svh-4.25rem)] items-center py-[var(--space-lg)] md:py-[var(--space-xl)]"
+    >
+      <div className="atelier-container">
+        <div className="grid grid-cols-1 items-center gap-[var(--space-xl)] lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-[var(--space-2xl)]">
+          <div className="relative order-2 flex w-full flex-col gap-[var(--space-sm)] lg:order-1">
+            <figure className="stage-frame relative aspect-[4/3] w-full lg:aspect-auto lg:h-[min(68dvh,560px)]">
+              <Image
+                src={siteConfig.brand.heroImage}
+                alt={siteConfig.brand.heroImageAlt}
+                fill
+                priority
+                fetchPriority="high"
+                sizes="(max-width: 1024px) 100vw, 58vw"
+                className="object-cover object-center"
+              />
+              <div
+                aria-hidden="true"
+                className="stage-scrim pointer-events-none absolute inset-0 hidden sm:block"
+              />
+            </figure>
+
+            <div className="chip-glass flex flex-col gap-[var(--space-xs)] px-[var(--space-md)] py-[var(--space-sm)] sm:absolute sm:inset-x-[var(--space-lg)] sm:bottom-[var(--space-lg)] sm:flex-row sm:items-center sm:justify-between sm:gap-[var(--space-md)]">
+              <div className="flex flex-col gap-0.5">
+                <span className="text-[0.8125rem] text-[var(--color-dark-muted)]">
+                  Disponibilidad de estudio
+                </span>
+                <span className="text-[0.9375rem] font-medium text-[var(--color-dark-ink)]">
+                  {siteConfig.schedule.nextAvailabilityNote}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-[var(--space-xs)] border-t border-[var(--glass-dark-divider)] pt-[var(--space-xs)] text-[0.8125rem] sm:border-t-0 sm:border-l sm:pt-0 sm:pl-[var(--space-md)]">
+                <CreditCard
+                  className="h-3.5 w-3.5 shrink-0 text-[var(--color-dark-muted)]"
+                  aria-hidden="true"
+                />
+                <span className="tabular-nums font-medium text-[var(--color-dark-ink)]">
+                  {bcvStatusText}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="order-1 flex min-w-0 flex-col items-start gap-[var(--space-lg)] lg:order-2">
+            <div className="flex flex-col gap-[var(--space-md)]">
+              <h1 className="hero-heading">{siteConfig.brand.heroHeadline}</h1>
+              <p className="hero-lead">{siteConfig.brand.heroSubheadline}</p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-[var(--space-sm)]">
+              <a href="#catalogo" className="btn-primary">
+                <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Explorar diseños</span>
+              </a>
+              <a href="#cotizar" className="btn-secondary">
+                <Calculator className="h-4 w-4 shrink-0 text-[var(--color-accent)]" aria-hidden="true" />
+                <span>Cotizar cita</span>
+              </a>
+            </div>
+
+            <div className="w-full border-t border-[var(--color-rule)] pt-[var(--space-md)]">
+              <dl className="grid grid-cols-1 gap-[var(--space-sm)] text-[var(--text-sm)] sm:grid-cols-2">
+                <div className="flex items-start gap-[var(--space-xs)]">
+                  <MapPin
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-accent)]"
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <dt className="sr-only">Ubicación y horario</dt>
+                    <dd className="font-medium text-[var(--color-ink)]">
+                      {siteConfig.brand.zone}
+                    </dd>
+                    <dd className="text-[var(--color-ink-2)]">
+                      {siteConfig.schedule.hoursLabel}
+                    </dd>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-[var(--space-xs)]">
+                  <ShieldCheck
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-accent)]"
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <dt className="sr-only">Pagos y abono</dt>
+                    <dd className="font-medium text-[var(--color-ink)]">
+                      Aparta tu turno con ${siteConfig.policies.depositValue}
+                    </dd>
+                    <dd className="text-[var(--color-ink-2)]">
+                      Pago Móvil BCV, Zelle, Binance y Cashea
+                    </dd>
+                  </div>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
