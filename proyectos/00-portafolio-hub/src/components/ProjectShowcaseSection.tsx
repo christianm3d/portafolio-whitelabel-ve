@@ -2,17 +2,36 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { AnimatePresence, motion } from "motion/react";
 import { Drawer } from "vaul";
-import { Check, ExternalLink, Film, Smartphone, Monitor, X } from "lucide-react";
+import { Check, ExternalLink, Film, Monitor, Smartphone, X } from "lucide-react";
+import { SpotlightSurface } from "@/components/motion/SpotlightSurface";
+import type { MotionMode } from "@/components/motion/types";
 import { siteConfig, type DemoProjectSpec } from "@/config/site.config";
 
-export function ProjectShowcaseSection() {
+interface ProjectShowcaseSectionProps {
+  motionMode: MotionMode;
+  onDrawerOpenChange?: (open: boolean) => void;
+}
+
+const SPRING_TAB = { type: "spring" as const, duration: 0.34, bounce: 0.14 };
+const EASE_OUT = [0.23, 1, 0.32, 1] as const;
+
+export function ProjectShowcaseSection({
+  motionMode,
+  onDrawerOpenChange,
+}: ProjectShowcaseSectionProps) {
   const [activeTabByProject, setActiveTabByProject] = useState<Record<string, string>>({
     clinica: "hero",
     manicure: "hero",
     carniceria: "hero",
   });
   const [videoProject, setVideoProject] = useState<DemoProjectSpec | null>(null);
+
+  const handleVideoChange = (next: DemoProjectSpec | null) => {
+    setVideoProject(next);
+    onDrawerOpenChange?.(next !== null);
+  };
 
   return (
     <section id="proyectos" className="py-[var(--space-3xl)] md:py-[var(--space-section)]">
@@ -33,9 +52,13 @@ export function ProjectShowcaseSection() {
             const isMobileShot = activeCapture.viewport === "mobile";
 
             return (
-              <article
+              <motion.article
                 key={project.id}
                 id={`proyecto-${project.id}`}
+                initial={motionMode === "agency" ? { opacity: 0, y: 18 } : false}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.12 }}
+                transition={{ duration: 0.44, ease: EASE_OUT }}
                 className="grid grid-cols-1 items-start gap-[var(--space-xl)] border-t border-[var(--color-rule)] pt-[var(--space-2xl)] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-[var(--space-2xl)]"
               >
                 {/* Info + Actions Column */}
@@ -80,10 +103,13 @@ export function ProjectShowcaseSection() {
 
                     <button
                       type="button"
-                      onClick={() => setVideoProject(project)}
+                      onClick={() => handleVideoChange(project)}
                       className="btn-secondary"
                     >
-                      <Film className="h-4 w-4 shrink-0 text-[var(--color-accent-text)]" aria-hidden="true" />
+                      <Film
+                        className="h-4 w-4 shrink-0 text-[var(--color-accent-text)]"
+                        aria-hidden="true"
+                      />
                       <span>Ver video ({project.videoDurationLabel})</span>
                     </button>
 
@@ -100,7 +126,7 @@ export function ProjectShowcaseSection() {
                   </div>
                 </div>
 
-                {/* Multi-Screen Real Capture Explorer */}
+                {/* Multi-Screen Real Capture Explorer with Spring Tab Indicator + Crossfade */}
                 <div className="flex min-w-0 flex-col gap-[var(--space-md)]">
                   <div
                     role="tablist"
@@ -122,52 +148,75 @@ export function ProjectShowcaseSection() {
                             active ? "tab-pill--active" : ""
                           }`}
                         >
-                          {cap.viewport === "mobile" ? (
-                            <Smartphone className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                          ) : (
-                            <Monitor className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          {active && (
+                            <motion.span
+                              layoutId={`capture-pill-${project.id}`}
+                              transition={SPRING_TAB}
+                              aria-hidden="true"
+                              className="absolute inset-0 rounded-full bg-[var(--color-accent)]"
+                            />
                           )}
-                          <span>{cap.label}</span>
+                          <span className="relative z-10 inline-flex items-center gap-1.5">
+                            {cap.viewport === "mobile" ? (
+                              <Smartphone className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            ) : (
+                              <Monitor className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            )}
+                            <span>{cap.label}</span>
+                          </span>
                         </button>
                       );
                     })}
                   </div>
 
                   <figure className="flex flex-col gap-[var(--space-sm)]">
-                    <div
+                    <SpotlightSurface
+                      enabled={motionMode === "agency"}
+                      accentHex={project.accentHex}
                       className={`well-surface flex items-center justify-center overflow-hidden ${
                         isMobileShot ? "p-[var(--space-lg)]" : "p-0"
                       }`}
                     >
-                      {isMobileShot ? (
-                        <div className="relative aspect-[390/844] w-[min(100%,17rem)] overflow-hidden rounded-[var(--radius-card)] shadow-[var(--shadow-stage)]">
-                          <Image
-                            src={activeCapture.src}
-                            alt={`${project.name} — ${activeCapture.label}`}
-                            fill
-                            sizes="272px"
-                            className="object-cover object-top"
-                          />
-                        </div>
-                      ) : (
-                        <div className="relative aspect-[16/10] w-full">
-                          <Image
-                            src={activeCapture.src}
-                            alt={`${project.name} — ${activeCapture.label}`}
-                            fill
-                            priority={index === 0 && activeCapture.id === "hero"}
-                            sizes="(max-width: 1024px) 100vw, 58vw"
-                            className="object-cover object-top"
-                          />
-                        </div>
-                      )}
-                    </div>
+                      <AnimatePresence mode="wait" initial={false}>
+                        <motion.div
+                          key={activeCapture.id}
+                          initial={{ opacity: 0, scale: 0.985 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0, scale: 0.99 }}
+                          transition={{ duration: 0.2, ease: EASE_OUT }}
+                          className={isMobileShot ? "w-full flex justify-center" : "w-full"}
+                        >
+                          {isMobileShot ? (
+                            <div className="relative aspect-[390/844] w-[min(100%,17rem)] overflow-hidden rounded-[var(--radius-card)] shadow-[var(--shadow-stage)]">
+                              <Image
+                                src={activeCapture.src}
+                                alt={`${project.name} — ${activeCapture.label}`}
+                                fill
+                                sizes="272px"
+                                className="object-cover object-top"
+                              />
+                            </div>
+                          ) : (
+                            <div className="relative aspect-[16/10] w-full">
+                              <Image
+                                src={activeCapture.src}
+                                alt={`${project.name} — ${activeCapture.label}`}
+                                fill
+                                priority={index === 0 && activeCapture.id === "hero"}
+                                sizes="(max-width: 1024px) 100vw, 58vw"
+                                className="object-cover object-top"
+                              />
+                            </div>
+                          )}
+                        </motion.div>
+                      </AnimatePresence>
+                    </SpotlightSurface>
                     <figcaption className="text-[0.875rem] text-[var(--color-muted)]">
                       {activeCapture.caption}
                     </figcaption>
                   </figure>
                 </div>
-              </article>
+              </motion.article>
             );
           })}
         </div>
@@ -177,7 +226,7 @@ export function ProjectShowcaseSection() {
       <Drawer.Root
         open={videoProject !== null}
         onOpenChange={(open) => {
-          if (!open) setVideoProject(null);
+          if (!open) handleVideoChange(null);
         }}
       >
         <Drawer.Portal>
@@ -197,7 +246,7 @@ export function ProjectShowcaseSection() {
                   </div>
                   <button
                     type="button"
-                    onClick={() => setVideoProject(null)}
+                    onClick={() => handleVideoChange(null)}
                     aria-label="Cerrar reproductor"
                     className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[var(--color-ink-2)] hover:bg-[var(--color-paper)]"
                   >

@@ -1,13 +1,24 @@
 "use client";
 
 import { useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { Code2, MessageCircle, Palette } from "lucide-react";
+import { SpotlightSurface } from "@/components/motion/SpotlightSurface";
+import type { MotionMode } from "@/components/motion/types";
 import { siteConfig, type DemoProjectSpec } from "@/config/site.config";
 
-export function WhiteLabelDemoSection() {
+interface WhiteLabelDemoSectionProps {
+  motionMode: MotionMode;
+}
+
+const SPRING_TAB = { type: "spring" as const, duration: 0.34, bounce: 0.14 };
+const EASE_OUT = [0.23, 1, 0.32, 1] as const;
+
+export function WhiteLabelDemoSection({ motionMode }: WhiteLabelDemoSectionProps) {
   const [selectedId, setSelectedId] = useState<DemoProjectSpec["id"]>("clinica");
   const active =
     siteConfig.projects.find((p) => p.id === selectedId) ?? siteConfig.projects[0]!;
+  const spotlightOn = motionMode === "agency";
 
   return (
     <section
@@ -40,7 +51,15 @@ export function WhiteLabelDemoSection() {
                   onClick={() => setSelectedId(p.id)}
                   className={`tab-pill ${isCurrent ? "tab-pill--active" : ""}`}
                 >
-                  {p.name}
+                  {isCurrent && (
+                    <motion.span
+                      layoutId="whitelabel-niche-pill"
+                      transition={SPRING_TAB}
+                      aria-hidden="true"
+                      className="absolute inset-0 rounded-full bg-[var(--color-accent)]"
+                    />
+                  )}
+                  <span className="relative z-10">{p.name}</span>
                 </button>
               );
             })}
@@ -48,7 +67,11 @@ export function WhiteLabelDemoSection() {
         </div>
 
         <div className="grid grid-cols-1 gap-[var(--space-lg)] lg:grid-cols-3">
-          <div className="surface-panel flex flex-col gap-[var(--space-md)] p-[var(--space-lg)]">
+          <SpotlightSurface
+            enabled={spotlightOn}
+            accentHex={active.accentHex}
+            className="surface-panel flex flex-col gap-[var(--space-md)] p-[var(--space-lg)]"
+          >
             <div className="flex items-center gap-[var(--space-xs)] font-medium text-[var(--color-ink)]">
               <Palette className="h-4 w-4 text-[var(--color-accent-text)]" aria-hidden="true" />
               <span>1. Tokens CSS por cliente</span>
@@ -58,42 +81,79 @@ export function WhiteLabelDemoSection() {
               variables de color y tipografía en globals.css.
             </p>
             <div className="mt-auto flex items-center gap-[var(--space-sm)] border-t border-[var(--color-rule)] pt-[var(--space-md)]">
-              <span
-                aria-hidden="true"
-                className="h-7 w-7 shrink-0 rounded-full border border-[var(--color-rule-strong)]"
-                style={{ backgroundColor: active.accentHex }}
-              />
-              <span className="tabular-nums text-[0.875rem] font-medium text-[var(--color-ink)]">
-                Color de marca: {active.accentHex}
-              </span>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={active.id}
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.16, ease: EASE_OUT }}
+                  className="flex items-center gap-[var(--space-sm)]"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="h-7 w-7 shrink-0 rounded-full border border-[var(--color-rule-strong)]"
+                    style={{ backgroundColor: active.accentHex }}
+                  />
+                  <span className="tabular-nums text-[0.875rem] font-medium text-[var(--color-ink)]">
+                    Color de marca: {active.accentHex}
+                  </span>
+                </motion.div>
+              </AnimatePresence>
             </div>
-          </div>
+          </SpotlightSurface>
 
-          <div className="surface-panel flex flex-col gap-[var(--space-md)] p-[var(--space-lg)]">
+          <SpotlightSurface
+            enabled={spotlightOn}
+            accentHex={active.accentHex}
+            className="surface-panel flex flex-col gap-[var(--space-md)] p-[var(--space-lg)]"
+          >
             <div className="flex items-center gap-[var(--space-xs)] font-medium text-[var(--color-ink)]">
               <Code2 className="h-4 w-4 text-[var(--color-accent-text)]" aria-hidden="true" />
               <span>2. Configuración centralizada</span>
             </div>
-            <pre className="overflow-x-auto rounded-[var(--radius-inner)] bg-[var(--color-well)] p-[var(--space-md)] text-[0.8125rem] leading-relaxed text-[var(--color-ink-2)]">
-              <code>{active.sampleConfigSnippet}</code>
-            </pre>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.pre
+                key={active.id}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.16, ease: EASE_OUT }}
+                className="overflow-x-auto rounded-[var(--radius-inner)] bg-[var(--color-well)] p-[var(--space-md)] text-[0.8125rem] leading-relaxed text-[var(--color-ink-2)]"
+              >
+                <code>{active.sampleConfigSnippet}</code>
+              </motion.pre>
+            </AnimatePresence>
             <p className="mt-auto text-[0.8125rem] text-[var(--color-muted)]">
               Cero datos de negocio hardcodeados dentro de componentes JSX.
             </p>
-          </div>
+          </SpotlightSurface>
 
-          <div className="surface-panel flex flex-col gap-[var(--space-md)] p-[var(--space-lg)]">
+          <SpotlightSurface
+            enabled={spotlightOn}
+            accentHex={active.accentHex}
+            className="surface-panel flex flex-col gap-[var(--space-md)] p-[var(--space-lg)]"
+          >
             <div className="flex items-center gap-[var(--space-xs)] font-medium text-[var(--color-ink)]">
               <MessageCircle className="h-4 w-4 text-[var(--color-accent-text)]" aria-hidden="true" />
               <span>3. Puente limpio a WhatsApp</span>
             </div>
-            <p className="rounded-[var(--radius-inner)] bg-[var(--color-well)] p-[var(--space-md)] text-[0.875rem] leading-relaxed text-[var(--color-ink)]">
-              {active.sampleWhatsAppPreview}
-            </p>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.p
+                key={active.id}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.16, ease: EASE_OUT }}
+                className="rounded-[var(--radius-inner)] bg-[var(--color-well)] p-[var(--space-md)] text-[0.875rem] leading-relaxed text-[var(--color-ink)]"
+              >
+                {active.sampleWhatsAppPreview}
+              </motion.p>
+            </AnimatePresence>
             <p className="mt-auto text-[0.8125rem] text-[var(--color-muted)]">
               El dueño del negocio recibe datos estructurados y trazabilidad de ventas desde la web.
             </p>
-          </div>
+          </SpotlightSurface>
         </div>
       </div>
     </section>
