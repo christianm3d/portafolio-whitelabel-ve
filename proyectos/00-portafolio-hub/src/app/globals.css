@@ -25,8 +25,8 @@
   /* Vidrio Dusk con borde superior iluminado (un solo tono ancla zafiro-pizarra) */
   --hero-bloom-a: oklch(54% 0.08 262 / 0.12);
   --hero-bloom-b: oklch(46% 0.06 262 / 0.08);
-  --orb-light-core: oklch(92% 0.04 262 / 0.22);
-  --orb-light-mid: oklch(78% 0.06 262 / 0.10);
+  --sheen-core: oklch(96% 0.03 262 / 0.14);
+  --sheen-edge: oklch(86% 0.05 262 / 0.05);
   --glass-bg: oklch(21% 0.018 268 / 0.78);
   --glass-edge: inset 0 1px 0 oklch(99% 0.002 268 / 0.14), inset 0 0 0 1px oklch(99% 0.002 268 / 0.07);
   --overlay-scrim: oklch(10% 0.016 268 / 0.72);
@@ -82,8 +82,8 @@
 
   --hero-bloom-a: oklch(74% 0.06 242 / 0.12);
   --hero-bloom-b: oklch(80% 0.04 242 / 0.08);
-  --orb-light-core: oklch(88% 0.06 242 / 0.28);
-  --orb-light-mid: oklch(78% 0.06 242 / 0.12);
+  --sheen-core: oklch(99% 0.01 242 / 0.22);
+  --sheen-edge: oklch(92% 0.03 242 / 0.08);
   --glass-bg: oklch(98.5% 0.004 245 / 0.86);
   --glass-edge: inset 0 1px 0 oklch(99.5% 0.002 245 / 0.92), inset 0 0 0 1px oklch(21% 0.03 248 / 0.08);
   --overlay-scrim: oklch(18% 0.025 248 / 0.56);
@@ -187,14 +187,16 @@
     );
   }
 
-  .showreel-gaussian-orb {
-    background: radial-gradient(
-      circle,
-      var(--orb-light-core) 0%,
-      var(--orb-light-mid) 46%,
-      transparent 72%
+  .showreel-glass-sheen {
+    background: linear-gradient(
+      115deg,
+      transparent 16%,
+      var(--sheen-edge) 38%,
+      var(--sheen-core) 50%,
+      var(--sheen-edge) 62%,
+      transparent 84%
     );
-    filter: blur(52px);
+    filter: blur(10px);
   }
 
   .spotlight-gaussian-orb {

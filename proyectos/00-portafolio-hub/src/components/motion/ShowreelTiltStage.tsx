@@ -8,7 +8,7 @@ interface ShowreelTiltStageProps {
 }
 
 const TILT_SPRING = { stiffness: 190, damping: 24, mass: 0.75 };
-const ORB_SPRING = { stiffness: 135, damping: 26, mass: 0.85 };
+const SHEEN_SPRING = { stiffness: 150, damping: 28, mass: 0.8 };
 
 export function ShowreelTiltStage({ children }: ShowreelTiltStageProps) {
   const frameRef = useRef<HTMLDivElement | null>(null);
@@ -16,15 +16,13 @@ export function ShowreelTiltStage({ children }: ShowreelTiltStageProps) {
 
   const rotateXRaw = useMotionValue(0);
   const rotateYRaw = useMotionValue(0);
-  const orbXRaw = useMotionValue(0);
-  const orbYRaw = useMotionValue(0);
+  const sheenXRaw = useMotionValue(0);
   const sheenOpacityRaw = useMotionValue(0);
 
   const rotateX = useSpring(rotateXRaw, TILT_SPRING);
   const rotateY = useSpring(rotateYRaw, TILT_SPRING);
-  const orbX = useSpring(orbXRaw, ORB_SPRING);
-  const orbY = useSpring(orbYRaw, ORB_SPRING);
-  const sheenOpacity = useSpring(sheenOpacityRaw, { stiffness: 160, damping: 28 });
+  const sheenX = useSpring(sheenXRaw, SHEEN_SPRING);
+  const sheenOpacity = useSpring(sheenOpacityRaw, { stiffness: 170, damping: 28 });
 
   useEffect(() => {
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -35,15 +33,12 @@ export function ShowreelTiltStage({ children }: ShowreelTiltStageProps) {
   const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     if (!interactive || !frameRef.current) return;
     const rect = frameRef.current.getBoundingClientRect();
-    const relX = event.clientX - rect.left;
-    const relY = event.clientY - rect.top;
-    const px = relX / rect.width;
-    const py = relY / rect.height;
+    const px = (event.clientX - rect.left) / rect.width;
+    const py = (event.clientY - rect.top) / rect.height;
 
-    rotateYRaw.set((px - 0.5) * 7.6);
-    rotateXRaw.set((0.5 - py) * 7.6);
-    orbXRaw.set(relX - 180);
-    orbYRaw.set(relY - 180);
+    rotateYRaw.set((px - 0.5) * 7.2);
+    rotateXRaw.set((0.5 - py) * 7.2);
+    sheenXRaw.set((px - 0.5) * rect.width * 0.72);
     sheenOpacityRaw.set(1);
   };
 
@@ -64,7 +59,7 @@ export function ShowreelTiltStage({ children }: ShowreelTiltStageProps) {
       >
         {children}
 
-        {/* True Gaussian-blurred frosted glass sheen following pointer smoothly */}
+        {/* Diagonal frosted glass reflection band gliding across screen on 3D tilt */}
         {interactive && (
           <motion.div
             aria-hidden="true"
@@ -72,8 +67,8 @@ export function ShowreelTiltStage({ children }: ShowreelTiltStageProps) {
             className="pointer-events-none absolute inset-0 z-10 overflow-hidden rounded-[var(--radius-card)]"
           >
             <motion.div
-              style={{ x: orbX, y: orbY }}
-              className="showreel-gaussian-orb h-[360px] w-[360px] rounded-full will-change-transform"
+              style={{ x: sheenX }}
+              className="showreel-glass-sheen absolute -inset-y-12 left-1/2 w-[52%] -translate-x-1/2 will-change-transform"
             />
           </motion.div>
         )}
