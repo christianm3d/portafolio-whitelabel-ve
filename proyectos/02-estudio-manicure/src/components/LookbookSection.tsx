@@ -2,14 +2,19 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
+import { AnimatePresence, motion } from "motion/react";
 import { Drawer } from "vaul";
-import { Clock, Heart, MessageCircle, Sparkles, X } from "lucide-react";
+import { ChevronRight, Clock, Heart, MessageCircle, Palette, X } from "lucide-react";
+import { SpotlightSurface } from "@/components/motion/SpotlightSurface";
 import {
   siteConfig,
   type LookbookItem,
   type NailStyle,
   type NailTechnique,
 } from "@/config/site.config";
+
+const SPRING_PILL = { type: "spring" as const, duration: 0.34, bounce: 0.14 };
+const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 import { formatDurationEs } from "@/lib/duration";
 import {
   BCV_UNAVAILABLE_LABEL,
@@ -180,7 +185,15 @@ export function LookbookSection({
                   onClick={() => setTechnique(key)}
                   className={`filter-pill ${active ? "filter-pill--active" : ""}`}
                 >
-                  {TECHNIQUE_LABELS[key]}
+                  {active && (
+                    <motion.span
+                      layoutId="manicure-tech-pill"
+                      transition={SPRING_PILL}
+                      aria-hidden="true"
+                      className="absolute inset-0 rounded-full bg-[var(--color-ink)]"
+                    />
+                  )}
+                  <span className="relative z-10">{TECHNIQUE_LABELS[key]}</span>
                 </button>
               );
             })}
@@ -202,7 +215,15 @@ export function LookbookSection({
                   onClick={() => setStyleFilter(key)}
                   className={`filter-pill filter-pill--subtle ${active ? "filter-pill--active" : ""}`}
                 >
-                  {STYLE_LABELS[key]}
+                  {active && (
+                    <motion.span
+                      layoutId="manicure-style-pill"
+                      transition={SPRING_PILL}
+                      aria-hidden="true"
+                      className="absolute inset-0 rounded-full bg-[var(--color-ink)]"
+                    />
+                  )}
+                  <span className="relative z-10">{STYLE_LABELS[key]}</span>
                 </button>
               );
             })}
@@ -228,97 +249,121 @@ export function LookbookSection({
             </button>
           </div>
         ) : (
-          <div
+          <motion.div
+            layout
             ref={gridRef}
             className="mt-[var(--space-xl)] grid grid-cols-1 gap-[var(--space-lg)] sm:grid-cols-2 lg:grid-cols-4"
           >
-            {filtered.map((item, idx) => {
-              const isFav = favorites.includes(item.id);
-              const ves = convertUsdToVes(item.basePriceUsd, bcv.rate);
-              const yShift = parallaxEnabled
-                ? idx % 2 === 1
-                  ? parallaxOffset
-                  : -Math.round(parallaxOffset * 0.5)
-                : 0;
+            <AnimatePresence mode="popLayout">
+              {filtered.map((item, idx) => {
+                const isFav = favorites.includes(item.id);
+                const ves = convertUsdToVes(item.basePriceUsd, bcv.rate);
+                const yShift = parallaxEnabled
+                  ? idx % 2 === 1
+                    ? parallaxOffset
+                    : -Math.round(parallaxOffset * 0.5)
+                  : 0;
 
-              return (
-                <article
-                  key={item.id}
-                  style={
-                    parallaxEnabled && yShift !== 0
-                      ? { transform: `translate3d(0, ${yShift}px, 0)` }
-                      : undefined
-                  }
-                  className="lookbook-item flex flex-col gap-[var(--space-sm)]"
-                >
-                  <div className="relative">
-                    <button
-                      type="button"
-                      onClick={() => onOpenDrawerDesign(item)}
-                      className="stage-frame group relative block aspect-[4/5] w-full text-left"
-                      aria-label={`Ver detalles de ${item.title} (${item.code})`}
+                return (
+                  <motion.article
+                    key={item.id}
+                    layout
+                    initial={{ opacity: 0, y: 12, scale: 0.985 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.985 }}
+                    transition={{ duration: 0.24, ease: EASE_OUT }}
+                    style={
+                      parallaxEnabled && yShift !== 0
+                        ? { transform: `translate3d(0, ${yShift}px, 0)` }
+                        : undefined
+                    }
+                    className="lookbook-item h-full"
+                  >
+                    <SpotlightSurface
+                      accentHex="#B85C3A"
+                      className="surface-card card-interactive h-full p-3"
                     >
-                      <Image
-                        src={item.image}
-                        alt={`${item.title} — ${TECHNIQUE_LABELS[item.technique]}`}
-                        fill
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                        className="object-cover object-center"
-                      />
-                      <div
-                        aria-hidden="true"
-                        className="stage-scrim pointer-events-none absolute inset-0"
-                      />
-                    </button>
+                      <div className="relative">
+                        <button
+                          type="button"
+                          onClick={() => onOpenDrawerDesign(item)}
+                          className="relative block aspect-[4/5] w-full overflow-hidden rounded-[var(--radius-inner)] bg-[var(--color-paper-2)] text-left"
+                          aria-label={`Ver detalles de ${item.title} (${item.code})`}
+                        >
+                          <Image
+                            src={item.image}
+                            alt={`${item.title} — ${TECHNIQUE_LABELS[item.technique]}`}
+                            fill
+                            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                            className="object-cover object-center"
+                          />
+                          <div
+                            aria-hidden="true"
+                            className="stage-scrim pointer-events-none absolute inset-0"
+                          />
+                        </button>
 
-                    {/* Favorite heart toggle */}
-                    <button
-                      type="button"
-                      onClick={() => onToggleFavorite(item.id)}
-                      aria-pressed={isFav}
-                      aria-label={
-                        isFav
-                          ? `Quitar ${item.title} de favoritos`
-                          : `Guardar ${item.title} en favoritos`
-                      }
-                      className={`fav-btn absolute top-[var(--space-sm)] right-[var(--space-sm)] ${
-                        isFav ? "fav-btn--active" : ""
-                      }`}
-                    >
-                      <Heart
-                        className={`h-4 w-4 ${isFav ? "fill-current" : ""}`}
-                        aria-hidden="true"
-                      />
-                    </button>
+                        {/* Favorite heart toggle */}
+                        <button
+                          type="button"
+                          onClick={() => onToggleFavorite(item.id)}
+                          aria-pressed={isFav}
+                          aria-label={
+                            isFav
+                              ? `Quitar ${item.title} de favoritos`
+                              : `Guardar ${item.title} en favoritos`
+                          }
+                          className={`fav-btn absolute top-[var(--space-xs)] right-[var(--space-xs)] ${
+                            isFav ? "fav-btn--active" : ""
+                          }`}
+                        >
+                          <Heart
+                            className={`h-4 w-4 ${isFav ? "fill-current" : ""}`}
+                            aria-hidden="true"
+                          />
+                        </button>
 
-                    {/* Subtle Dusk glass code/price strip */}
-                    <div className="chip-glass pointer-events-none absolute inset-x-[var(--space-sm)] bottom-[var(--space-sm)] flex items-center justify-between gap-2 px-[var(--space-sm)] py-2 text-[0.8125rem]">
-                      <span className="tabular-nums font-medium text-[var(--color-dark-ink)]">
-                        {item.code}
-                      </span>
-                      <span className="tabular-nums font-semibold text-[var(--color-dark-ink)]">
-                        {formatUsd(item.basePriceUsd)}
-                      </span>
-                    </div>
-                  </div>
+                        {/* Subtle Dusk glass code/price strip */}
+                        <div className="chip-glass pointer-events-none absolute inset-x-[var(--space-xs)] bottom-[var(--space-xs)] flex items-center justify-between gap-2 px-[var(--space-sm)] py-1.5 text-[0.8125rem]">
+                          <span className="tabular-nums font-medium text-[var(--color-dark-ink)]">
+                            {item.code}
+                          </span>
+                          <span className="tabular-nums font-semibold text-[var(--color-dark-ink)]">
+                            {formatUsd(item.basePriceUsd)}
+                          </span>
+                        </div>
+                      </div>
 
-                  <div className="flex flex-col gap-1 px-1">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <h3 className="text-[1.0625rem] font-medium tracking-[-0.015em] text-[var(--color-ink)]">
-                        {item.title}
-                      </h3>
-                    </div>
-                    <p className="text-[0.875rem] text-[var(--color-ink-2)]">
-                      {TECHNIQUE_LABELS[item.technique]} ({formatDurationEs(item.durationMin)})
-                    </p>
-                    <p className="tabular-nums text-[0.8125rem] text-[var(--color-muted)]">
-                      {ves !== null ? `Aprox. ${formatVes(ves)} BCV` : BCV_UNAVAILABLE_LABEL}
-                    </p>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+                      <div className="flex flex-1 flex-col gap-1.5 px-1 pt-1">
+                        <p className="truncate text-[0.75rem] font-medium text-[var(--color-muted)]">
+                          {TECHNIQUE_LABELS[item.technique]} · {formatDurationEs(item.durationMin)}
+                        </p>
+                        <h3 className="truncate text-[1.0625rem] font-medium tracking-[-0.015em] text-[var(--color-ink)]">
+                          {item.title}
+                        </h3>
+                        <p className="line-clamp-2 min-h-[2.5rem] text-[0.8125rem] leading-relaxed text-[var(--color-ink-2)]">
+                          {item.description}
+                        </p>
+                        <div className="mt-auto flex items-center justify-between gap-2 border-t border-[var(--color-rule)] pt-2">
+                          <span className="truncate tabular-nums text-[0.75rem] text-[var(--color-muted)]">
+                            {ves !== null ? `Aprox. ${formatVes(ves)}` : BCV_UNAVAILABLE_LABEL}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => onOpenDrawerDesign(item)}
+                            className="inline-flex shrink-0 items-center gap-0.5 text-[0.75rem] font-semibold text-[var(--color-accent)] hover:underline"
+                          >
+                            <span>Detalle</span>
+                            <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        </div>
+                      </div>
+                    </SpotlightSurface>
+                  </motion.article>
+                );
+              })}
+            </AnimatePresence>
+          </motion.div>
         )}
       </div>
 
@@ -415,7 +460,7 @@ export function LookbookSection({
                         onClick={() => handleCustomizeFromDrawer(activeDrawerDesign)}
                         className="btn-primary w-full"
                       >
-                        <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <Palette className="h-4 w-4 shrink-0" aria-hidden="true" />
                         <span>Personalizar y reservar este diseño</span>
                       </button>
 

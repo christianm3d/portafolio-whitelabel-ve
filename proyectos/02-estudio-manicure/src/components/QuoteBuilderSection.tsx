@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type MouseEvent } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -13,8 +13,8 @@ import {
   Minus,
   Plus,
   RotateCcw,
-  Sparkles,
 } from "lucide-react";
+import { GlassTiltCard } from "@/components/motion/GlassTiltCard";
 import {
   siteConfig,
   type LookbookItem,
@@ -82,7 +82,6 @@ export function QuoteBuilderSection({
   const [selectedAddonIds, setSelectedAddonIds] = useState<string[]>([]);
   const [nailArtCount, setNailArtCount] = useState<number>(2);
   const [confirmed, setConfirmed] = useState<ConfirmedPreBooking | null>(null);
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 30 });
 
   useEffect(() => {
     if (selectedDesign) {
@@ -231,20 +230,6 @@ export function QuoteBuilderSection({
     toast.success("Pase de pre-reserva listo para enviar por WhatsApp");
   };
 
-  const handlePassMove = (event: MouseEvent<HTMLDivElement>) => {
-    const rect = event.currentTarget.getBoundingClientRect();
-    const px = (event.clientX - rect.left) / rect.width;
-    const py = (event.clientY - rect.top) / rect.height;
-    setTilt({
-      rx: (0.5 - py) * 7,
-      ry: (px - 0.5) * 7,
-      gx: Math.round(px * 100),
-      gy: Math.round(py * 100),
-    });
-  };
-
-  const resetPassTilt = () => setTilt({ rx: 0, ry: 0, gx: 50, gy: 30 });
-
   return (
     <section
       id="cotizar"
@@ -310,7 +295,9 @@ export function QuoteBuilderSection({
                         aria-pressed={active}
                         className={`choice-row text-left ${active ? "choice-row--active" : ""}`}
                       >
-                        <span className="font-medium text-[var(--color-ink)]">{service.name}</span>
+                        <span className="truncate font-medium text-[var(--color-ink)]">
+                          {service.name}
+                        </span>
                         <span className="tabular-nums text-[0.8125rem] text-[var(--color-ink-2)]">
                           {formatUsd(service.priceUsd)} ({formatDurationEs(service.durationMin)})
                         </span>
@@ -543,30 +530,18 @@ export function QuoteBuilderSection({
                 )}
 
                 <button type="submit" className="btn-primary">
-                  <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>Generar pase de pre-reserva</span>
                 </button>
               </div>
             </div>
           </form>
 
-          {/* Right column: Dusk Dark Band Summary + Micro-3D Pre-Reserva Pass + Pago Movil */}
-          <div className="pass-perspective">
-            <div
-              onMouseMove={confirmed ? handlePassMove : undefined}
-              onMouseLeave={confirmed ? resetPassTilt : undefined}
-              style={
-                confirmed
-                  ? {
-                      transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
-                      backgroundImage: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, var(--pass-sheen), transparent 60%)`,
-                    }
-                  : undefined
-              }
-              className={`panel-dark flex flex-col gap-[var(--space-lg)] p-[var(--space-lg)] md:p-[var(--space-xl)] ${
-                confirmed ? "pass-3d" : ""
-              }`}
-            >
+          {/* Right column: Dusk Dark Band Summary + Micro-3D Pre-Reserva Pass with Diagonal Crystal Sheen */}
+          <GlassTiltCard
+            active
+            className="panel-dark flex flex-col gap-[var(--space-lg)] p-[var(--space-lg)] md:p-[var(--space-xl)]"
+          >
               <div className="flex items-start justify-between gap-[var(--space-sm)]">
                 <div>
                   <p className="text-[0.8125rem] text-[var(--color-dark-muted)]">
@@ -663,8 +638,7 @@ export function QuoteBuilderSection({
                   {siteConfig.payments.pagoMovil.verificationNote}
                 </p>
               </div>
-            </div>
-          </div>
+          </GlassTiltCard>
         </div>
       </div>
     </section>

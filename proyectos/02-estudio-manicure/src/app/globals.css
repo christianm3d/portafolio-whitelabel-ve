@@ -39,6 +39,10 @@
   --glass-dark-hover: oklch(96% 0.006 70 / 0.12);
   --shadow-tinted: 16px 26px 48px -26px oklch(28% 0.03 255 / 0.24), 0 2px 6px oklch(28% 0.02 255 / 0.06);
   --shadow-card: 0 10px 28px -20px oklch(28% 0.03 255 / 0.16), 0 1px 2px oklch(28% 0.02 255 / 0.04);
+  --shadow-card-hover: 0 18px 36px -22px oklch(28% 0.03 255 / 0.24), 0 2px 6px oklch(28% 0.02 255 / 0.06);
+  --sheen-core: oklch(98% 0.01 70 / 0.16);
+  --sheen-edge: oklch(92% 0.02 70 / 0.05);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
   /* Geometría concéntrica Dusk / Refract */
   --radius-card: 20px;
@@ -213,6 +217,44 @@
     box-shadow: var(--shadow-card);
   }
 
+  .card-interactive {
+    transition: transform 200ms var(--ease-out), border-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .card-interactive:hover {
+      transform: translateY(-2px);
+      border-color: var(--color-rule-strong);
+      box-shadow: var(--shadow-card-hover);
+    }
+  }
+
+  .spotlight-gaussian-orb {
+    pointer-events: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    width: 240px;
+    height: 240px;
+    border-radius: 999px;
+    opacity: 0.13;
+    filter: blur(66px);
+    will-change: transform;
+  }
+
+  .pass-glass-sheen {
+    background: linear-gradient(
+      115deg,
+      transparent 16%,
+      var(--sheen-edge) 38%,
+      var(--sheen-core) 50%,
+      var(--sheen-edge) 62%,
+      transparent 84%
+    );
+    filter: blur(10px);
+  }
+
   .panel-dark {
     background-color: var(--color-dark-band);
     color: var(--color-dark-ink);
@@ -289,6 +331,7 @@
   }
 
   .filter-pill {
+    position: relative;
     min-height: 40px;
     padding-inline: var(--space-md);
     border-radius: var(--radius-pill);
@@ -308,7 +351,6 @@
   }
 
   .filter-pill--active {
-    background-color: var(--color-ink);
     border-color: var(--color-ink);
     color: var(--color-dark-ink);
   }

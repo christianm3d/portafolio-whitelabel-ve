@@ -1,13 +1,16 @@
 "use client";
 
 import Image from "next/image";
-import { Calculator, CreditCard, MapPin, ShieldCheck, Sparkles } from "lucide-react";
+import { motion } from "motion/react";
+import { Calculator, CreditCard, MapPin, Palette, ShieldCheck } from "lucide-react";
 import { siteConfig } from "@/config/site.config";
 import { BCV_UNAVAILABLE_LABEL, type BcvRateResult } from "@/lib/pricing";
 
 interface HeroSectionProps {
   bcv: BcvRateResult;
 }
+
+const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 
 export function HeroSection({ bcv }: HeroSectionProps) {
   const bcvStatusText =
@@ -22,7 +25,12 @@ export function HeroSection({ bcv }: HeroSectionProps) {
     >
       <div className="atelier-container">
         <div className="grid grid-cols-1 items-center gap-[var(--space-xl)] lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-[var(--space-2xl)]">
-          <div className="relative order-2 flex w-full flex-col gap-[var(--space-sm)] lg:order-1">
+          <motion.div
+            initial={{ opacity: 0, y: 14, scale: 0.985 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.44, delay: 0.05, ease: EASE_OUT }}
+            className="relative order-2 flex w-full flex-col gap-[var(--space-sm)] lg:order-1"
+          >
             <figure className="stage-frame relative aspect-[4/3] w-full lg:aspect-auto lg:h-[min(68dvh,560px)]">
               <Image
                 src={siteConfig.brand.heroImage}
@@ -40,14 +48,9 @@ export function HeroSection({ bcv }: HeroSectionProps) {
             </figure>
 
             <div className="chip-glass flex flex-col gap-[var(--space-xs)] px-[var(--space-md)] py-[var(--space-sm)] sm:absolute sm:inset-x-[var(--space-lg)] sm:bottom-[var(--space-lg)] sm:flex-row sm:items-center sm:justify-between sm:gap-[var(--space-md)]">
-              <div className="flex flex-col gap-0.5">
-                <span className="text-[0.8125rem] text-[var(--color-dark-muted)]">
-                  Disponibilidad de estudio
-                </span>
-                <span className="text-[0.9375rem] font-medium text-[var(--color-dark-ink)]">
-                  {siteConfig.schedule.nextAvailabilityNote}
-                </span>
-              </div>
+              <p className="text-[0.9375rem] font-medium text-[var(--color-dark-ink)]">
+                {siteConfig.schedule.nextAvailabilityNote}
+              </p>
 
               <div className="flex items-center gap-[var(--space-xs)] border-t border-[var(--glass-dark-divider)] pt-[var(--space-xs)] text-[0.8125rem] sm:border-t-0 sm:border-l sm:pt-0 sm:pl-[var(--space-md)]">
                 <CreditCard
@@ -59,9 +62,14 @@ export function HeroSection({ bcv }: HeroSectionProps) {
                 </span>
               </div>
             </div>
-          </div>
+          </motion.div>
 
-          <div className="order-1 flex min-w-0 flex-col items-start gap-[var(--space-lg)] lg:order-2">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, ease: EASE_OUT }}
+            className="order-1 flex min-w-0 flex-col items-start gap-[var(--space-lg)] lg:order-2"
+          >
             <div className="flex flex-col gap-[var(--space-md)]">
               <h1 className="hero-heading">{siteConfig.brand.heroHeadline}</h1>
               <p className="hero-lead">{siteConfig.brand.heroSubheadline}</p>
@@ -69,11 +77,14 @@ export function HeroSection({ bcv }: HeroSectionProps) {
 
             <div className="flex flex-wrap items-center gap-[var(--space-sm)]">
               <a href="#catalogo" className="btn-primary">
-                <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <Palette className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Explorar diseños</span>
               </a>
               <a href="#cotizar" className="btn-secondary">
-                <Calculator className="h-4 w-4 shrink-0 text-[var(--color-accent)]" aria-hidden="true" />
+                <Calculator
+                  className="h-4 w-4 shrink-0 text-[var(--color-accent)]"
+                  aria-hidden="true"
+                />
                 <span>Cotizar cita</span>
               </a>
             </div>
@@ -113,7 +124,7 @@ export function HeroSection({ bcv }: HeroSectionProps) {
                 </div>
               </dl>
             </div>
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>

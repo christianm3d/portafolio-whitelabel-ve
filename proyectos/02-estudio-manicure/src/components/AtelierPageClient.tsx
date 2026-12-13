@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { MotionConfig } from "motion/react";
 import { Calculator, Heart, MessageCircle } from "lucide-react";
 import { Toaster, toast } from "sonner";
 import { HeroSection } from "@/components/HeroSection";
@@ -9,6 +10,7 @@ import { Navbar } from "@/components/Navbar";
 import { PoliciesLocationSection } from "@/components/PoliciesLocationSection";
 import { QuoteBuilderSection } from "@/components/QuoteBuilderSection";
 import { WebBotWidget } from "@/components/WebBotWidget";
+import { LenisSmoothScroll } from "@/components/motion/LenisSmoothScroll";
 import { siteConfig, type LookbookItem } from "@/config/site.config";
 import type { BcvRateResult } from "@/lib/pricing";
 
@@ -103,7 +105,9 @@ export function AtelierPageClient() {
   };
 
   return (
-    <div className="min-h-[100svh] pb-20 md:pb-0">
+    <MotionConfig reducedMotion="user">
+      <LenisSmoothScroll enabled paused={drawerDesign !== null} />
+      <div className="min-h-[100svh] pb-20 md:pb-0">
       <Toaster position="top-center" richColors />
 
       <div className="hero-canvas">
@@ -129,7 +133,7 @@ export function AtelierPageClient() {
       </main>
 
       <footer className="border-t border-[var(--color-rule)] bg-[var(--color-paper)] py-[var(--space-2xl)]">
-        <div className="atelier-container flex flex-col gap-[var(--space-lg)] md:flex-row md:items-end md:justify-between">
+        <div className="atelier-container flex flex-col gap-[var(--space-lg)] md:flex-row md:items-end md:justify-between md:pr-56">
           <div className="flex max-w-[48ch] flex-col gap-[var(--space-xs)]">
             <p className="text-[1.125rem] font-medium tracking-[-0.015em] text-[var(--color-ink)]">
               {siteConfig.brand.name}
@@ -189,5 +193,6 @@ export function AtelierPageClient() {
         onJumpToQuote={handleJumpToQuote}
       />
     </div>
+    </MotionConfig>
   );
 }
