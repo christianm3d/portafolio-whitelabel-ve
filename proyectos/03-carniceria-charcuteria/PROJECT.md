@@ -4,18 +4,19 @@
 - **Nivel de Complejidad Activo:** `Nivel 2` *(Lógica pura testeada en `src/lib/`, sin DB ni Auth en esta fase)*
 - **Modo de Interfaz:** `Persuade/Experience` en `/` y `/pedido/[code]` | `Operate` *(App Screen)* en `/despacho`
 - **Tipo de Proyecto:** Plantilla White-Label de Portafolio — Mercado Venezuela
-- **Stack Local:** Next.js (App Router), TypeScript estricto, Tailwind CSS, Lucide Icons, `vaul`, `motion` (`LazyMotion`), `radix-ui` / `shadcn/ui`, `react-hook-form`, `zod`, `sonner`, Vitest (solo `src/lib/`).
+- **Stack Local:** Next.js (App Router), TypeScript estricto, Tailwind CSS, Lucide Icons, `vaul`, `motion`, `lenis`, `react-hook-form`, `zod`, `sonner`, Vitest (solo `src/lib/`).
 
 ## 2. Identidad y Dirección Visual (White-Label)
-- **Materiales / Referencia Hallmark:** Geometría redondeada de **Dusk / Refract** (`18px` cards, `10px` controles internos, `999px` pills) + papel cálido de carnicero (*Coral*) + legibilidad tabular en vista Lista rápida (*Sport*).
+- **Materiales / Referencia Hallmark:** Geometría redondeada de **Dusk / Refract** (`18px` cards, `10px` controles internos, `999px` pills) + navbar flotante `.nav-glass` + papel mineral de carnicero (**Coral**) + legibilidad tabular en vista Lista rápida (**Sport**).
 - **Paleta (`src/app/globals.css`):** Superficie alabastro/papel cálido, tinta carbón cálido, acento único principal granate artesanal (`oklch(45% 0.165 24)`, `< 5%`) y verde salvia oscuro (`oklch(47% 0.10 150)`) reservado solo a estados completados en el seguimiento.
 - **Tipografía:** `Wix Madefor Display` (peso `500–600`, tipo oración, sin eyebrows ni puntos decorativos) + `Wix Madefor Text` + `tabular-nums` en todos los precios, pesos y códigos de orden.
 - **Compuerta Obligatoria:** Aprobar el **Hero aislado** en render real (*Hero-First*) antes de construir el resto de las secciones. En `/despacho` aplicar estrictamente reglas de *App Screens* (cromo neutro, sin tarjetas anidadas).
-- **Efectos aprobados (cero WebGL):**
-  - Glassmorphism (`--glass-surface` + `--glass-edge`) solo en Navbar flotante, etiqueta de combos destacados y panel del Bot Web.
-  - Degradado radial/scrim CSS puro en Hero.
-  - Parallax sutil (`±14px`, GPU-only) solo en escritorio (`>= 768px`) en bloque de Combos Destacados y desactivado en `prefers-reduced-motion`.
-  - Micro-3D CSS en la **Boleta Digital de Seguimiento** (`/pedido/[code]`).
+- **Efectos y firma compartida (cero WebGL):**
+  - Navbar flotante `.nav-glass`, chip sobre foto Hero y panel del Bot Web.
+  - `SpotlightSurface` burdeos (`#A63232`) + elevación `-2px` en tarjetas de productos alineadas (título 1 línea, descripción 2 líneas, fila de cortes disponibles).
+  - `Motion` (`layoutId` en `USD/Bs.`, `Tarjetas/Lista rápida`, categorías y `Por gramos/Por monto ($)`; `AnimatePresence` en grid y bot; entrada Hero `400ms`).
+  - `LenisSmoothScroll` solo en `/` escritorio (pausado al abrir drawers `vaul`, excluido de `/despacho`).
+  - `GlassTiltCard` con reflejo diagonal de cristal en la **Boleta Digital de Seguimiento** (`/pedido/[code]`).
 
 ## 3. Alcance del MVP Actual (Nivel 2)
 - **Archivo único White-Label:** `src/config/site.config.ts` (marca, `siteUrl`, horarios `America/Caracas`, zonas/tarifas de delivery incluyendo `feeUsd: null`, Pago Móvil y catálogo de productos con `saleMode`, `weightOptionsGrams`, `cutOptions` e `inStock`).

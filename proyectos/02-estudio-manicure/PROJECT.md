@@ -10,27 +10,23 @@
 
 \- \*\*Tipo de Proyecto:\*\* Plantilla White-Label de Portafolio — Mercado Venezuela
 
-\- \*\*Stack Local:\*\* Next.js (App Router), TypeScript estricto, Tailwind CSS, Lucide Icons, `vaul`, `motion` (`LazyMotion`), `radix-ui` / `shadcn/ui`, `react-hook-form`, `zod`, `sonner`, Vitest (solo `src/lib/`).
+- **Stack Local:** Next.js (App Router), TypeScript estricto, Tailwind CSS, Lucide Icons, `vaul`, `motion`, `lenis`, `react-hook-form`, `zod`, `sonner`, Vitest (solo `src/lib/`).
 
 
 
 \## 2. Identidad y Dirección Visual (White-Label)
 
-\- \*\*Materiales / Referencia Hallmark:\*\* Geometría concéntrica de \*\*Dusk / Refract\*\* (`20px` cards, `12px` inner, `999px` pills) + color calibrado `oklch` de \*\*Coral\*\* (yeso cálido, tinta espresso, señal única terracota/arcilla `< 5%` y banda oscura opcional carbón cálido en el cotizador).
+- **Materiales / Referencia Hallmark:** Geometría concéntrica de **Dusk / Refract** (`20px` cards, `12px` inner, `999px` pills) + navbar flotante `.nav-glass` + color calibrado `oklch` de **Coral** (yeso cálido, tinta espresso, señal única terracota/arcilla `< 5%` y banda oscura carbón cálido en el cotizador).
 
 \- \*\*Tipografía:\*\* `Wix Madefor Display` o `Funnel Display` (peso `500`, tipo oración, un solo peso/color, sin eyebrows ni puntos decorativos) + cuerpo `Wix Madefor Text` / `Funnel Sans` + `tabular-nums`.
 
 \- \*\*Compuerta Obligatoria:\*\* Aprobar el \*\*Hero aislado\*\* en render real (\*Hero-First\*) antes de construir el resto de las secciones.
 
-\- \*\*Efectos aprobados (cero WebGL pesado):\*\*
-
-&#x20; - Glassmorphism (`--glass-surface` + `--glass-edge`) solo en Navbar tras scroll, etiqueta discreta de precio/código en Lookbook y panel del Bot Web.
-
-&#x20; - Degradado radial CSS puro en Hero + scrim inferior en fotos para garantizar contraste WCAG AA.
-
-&#x20; - Parallax editorial sutil (`translate3d`) solo en escritorio (`>= 768px`), desactivado en `prefers-reduced-motion` y cuando el filtro activo muestre `< 4` diseños.
-
-&#x20; - Micro-3D CSS en el \*\*Pase de Pre-Reserva\*\*.
+- **Efectos y firma compartida (cero WebGL):**
+  - Navbar flotante `.nav-glass`, chip de disponibilidad y panel del Bot Web.
+  - Degradado radial CSS puro en Hero + scrim inferior en fotos.
+  - `SpotlightSurface` terracota (`#B85C3A`) + elevación `-2px` en tarjetas del Lookbook alineadas (título 1 línea, descripción 2 líneas, `Detalle >`), más parallax editorial (`±18px`) cuando muestran `>= 4` diseños.
+  - `Motion` (`layoutId` en filtros de Técnica/Estilo, `AnimatePresence` en grid y bot, entrada Hero `400ms`), `LenisSmoothScroll` en escritorio y `GlassTiltCard` con reflejo diagonal de cristal en el **Pase de Pre-Reserva**.
 
 
 

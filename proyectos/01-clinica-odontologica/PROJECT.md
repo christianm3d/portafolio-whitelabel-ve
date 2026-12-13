@@ -10,7 +10,7 @@
 
 \- \*\*Tipo de Proyecto:\*\* Plantilla White-Label de Portafolio — Mercado Venezuela
 
-\- \*\*Stack Local:\*\* Next.js (App Router), TypeScript estricto, Tailwind CSS, Lucide Icons, `motion` (`LazyMotion`), `react-day-picker`, `date-fns`, `react-hook-form`, `zod`, `ics`, `sonner`, Vitest (solo `src/lib/`).
+- **Stack Local:** Next.js (App Router), TypeScript estricto, Tailwind CSS, Lucide Icons, `motion`, `lenis`, `vaul`, `react-day-picker`, `date-fns`, `react-hook-form`, `zod`, `ics`, `sonner`, Vitest (solo `src/lib/`).
 
 
 
@@ -28,15 +28,12 @@
 
 &#x20; - `--brand-primary`: `#0D7A6F` | `--brand-accent`: `#C97D45`
 
-\- \*\*Efectos aprobados (cero WebGL pesado en Hero):\*\*
-
-&#x20; - Degradados radiales CSS puros en el fondo del Hero.
-
-&#x20; - Glassmorphism (`backdrop-blur-md`) solo en Navbar flotante, chip de próximo cupo y panel del Bot Web.
-
-&#x20; - Parallax GPU-only (`translate3d`) solo en escritorio y desactivado en `prefers-reduced-motion`.
-
-&#x20; - Micro-3D CSS (`perspective` + tilt sutil + brillo especular) en el \*\*Pase Digital de Cita\*\*.
+- **Efectos y firma compartida (cero WebGL en Hero):**
+  - Navbar flotante `.nav-glass` y degradados radiales CSS puros en el fondo del Hero.
+  - Coreografía de entrada Hero (`400ms`), resortes `Motion` (`layoutId`) en moneda `USD/Bs.`, filtros y pasos del agendador, y `AnimatePresence` en catálogo/FAQs/bot.
+  - `SpotlightSurface` verde clínico (`#0D7A6F`) + elevación sutil (`-2px`) en tarjetas de servicio alineadas en 6 franjas fijas (título de 1 línea, descripción de 2 líneas, `Ver qué incluye` con drawer `vaul`).
+  - `GlassTiltCard` con reflejo diagonal de cristal en el **Pase Digital de Cita** 3D.
+  - `LenisSmoothScroll` en escritorio (`pointer: fine`), desactivado al abrir drawer y excluido de `/admin`.
 
 
 

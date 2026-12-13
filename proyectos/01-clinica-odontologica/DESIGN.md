@@ -22,8 +22,7 @@
   - Cero tarjetas anidadas dentro de tarjetas.
 
 ## 4. Efectos, Movimiento y Rendimiento Móvil
-- **Degradados:** Solo radiales suaves en CSS puro detrás del Hero (0 KB JS).
-- **Glassmorphism:** Limitado a Navbar flotante, chip de próximo cupo sobre foto del Hero y panel del Bot Web.
-- **Parallax:** GPU-only (`translate3d`), únicamente en escritorio (`>= 768px`) y desactivado en `prefers-reduced-motion: reduce`.
-- **Micro-3D CSS:** Reservado al **Pase Digital de Cita** (`perspective` + inclinación sutil + reflejo especular). Cero WebGL/Spline.
-- **Micro-interacciones (Emil Kowalski):** `active:scale-[0.97]`, `touch-action: manipulation`, animar solo `transform` y `opacity`, cero `scale(0)`, cero `transition: all`, `:focus-visible` inmediato en todos los controles.
+- **Degradados y Navbar:** Degradados radiales suaves en CSS puro detrás del Hero (0 KB JS) y navbar flotante tipo píldora `.nav-glass`.
+- **Tarjetas de Servicio (6 franjas alineadas):** Título estricto de 1 línea, descripción de 2 líneas, `SpotlightSurface` en verde clínico (`#0D7A6F`) + elevación `-2px`, y drawer `vaul` (`Ver qué incluye`) para desglose clínico sin romper alturas.
+- **Pase Digital 3D (`GlassTiltCard`):** Inclinación 3D con resortes `Motion` y banda diagonal de reflejo de cristal (`blur(10px)`). Cero WebGL en el Hero.
+- **Firma de Movimiento:** `Motion` (`layoutId` en moneda, categorías y pasos; `AnimatePresence` en bot/FAQs/grid; entrada Hero en `400ms`), `LenisSmoothScroll` solo en `/` escritorio, `active:scale-[0.97]`, `touch-action: manipulation` y soporte completo de `prefers-reduced-motion: reduce`.

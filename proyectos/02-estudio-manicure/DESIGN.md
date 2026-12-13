@@ -17,6 +17,6 @@
 - **Restricciones:** Cero eyebrows en mayúsculas espaciadas, cero palabras cursivas dentro de titulares romanos, cero emojis como iconos UI, cero tarjetas anidadas.
 
 ## 4. Movimiento y Efectos
-- Parallax sutil en columnas alternas del Lookbook (`±16px–24px`) solo en escritorio (`>= 768px`), desactivado automáticamente cuando el filtro activo devuelva `< 4` diseños o en `prefers-reduced-motion: reduce`.
-- Glassmorphism limitado a Navbar en scroll, pill de código/precio en Lookbook y panel del Bot Web.
-- Micro-3D CSS solo en el **Pase de Pre-Reserva**.
+- **Navbar y Lookbook:** Barra flotante tipo píldora `.nav-glass`, tarjetas uniformes con `SpotlightSurface` terracota (`#B85C3A`) + elevación `-2px`, y parallax sutil en columnas alternas (`±18px`) solo en escritorio (`>= 768px`) cuando el filtro activo muestre `>= 4` diseños.
+- **Pase de Pre-Reserva 3D (`GlassTiltCard`):** Inclinación 3D con resortes `Motion` y banda diagonal de reflejo de cristal (`blur(10px)`).
+- **Firma de Movimiento:** `Motion` (`layoutId` en Técnica/Estilo, `AnimatePresence` en grid y bot, entrada Hero `400ms`), `LenisSmoothScroll` solo en escritorio (pausado al abrir drawers `vaul`) y respeto total a `prefers-reduced-motion: reduce`.

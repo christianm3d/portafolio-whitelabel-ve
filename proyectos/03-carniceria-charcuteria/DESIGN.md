@@ -17,6 +17,6 @@
 - **App Screen (`/despacho`):** Cromo neutro, color limitado a estados operativos y cero tarjetas anidadas.
 
 ## 4. Efectos y Movimiento
-- Glassmorphism limitado a Navbar flotante, badge de combos y panel del Bot Web.
-- Parallax sutil (`±14px`) solo en escritorio (`>= 768px`) sobre Combos Destacados y desactivado en `prefers-reduced-motion: reduce`.
-- Micro-3D CSS solo en la **Boleta Digital de Seguimiento** (`/pedido/[code]`).
+- **Navbar y Tarjetas:** Barra flotante tipo píldora `.nav-glass` en `/`, tarjetas de cortes alineadas con `SpotlightSurface` burdeos (`#A63232`) + elevación `-2px`.
+- **Boleta Digital 3D (`GlassTiltCard`):** Inclinación 3D con resortes `Motion` y banda diagonal de reflejo de cristal (`blur(10px)`) en `/pedido/[code]`.
+- **Firma de Movimiento:** `Motion` (`layoutId` en moneda, vista, categorías y gramos/monto; `AnimatePresence` en grid y bot; entrada Hero `400ms`), `LenisSmoothScroll` solo en `/` escritorio (excluido en `/despacho`) y respeto total a `prefers-reduced-motion: reduce`.
