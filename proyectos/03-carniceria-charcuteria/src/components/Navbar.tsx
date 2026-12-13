@@ -11,11 +11,11 @@ interface NavbarProps {
 
 export function Navbar({ cartCount, onOpenCart }: NavbarProps) {
   return (
-    <header className="nav-bar sticky top-0 z-40">
+    <header className="sticky top-0 z-40 pt-[var(--space-md)]">
       <div className="butcher-container">
         <nav
           aria-label="Navegación principal"
-          className="flex min-h-16 items-center justify-between gap-[var(--space-md)]"
+          className="nav-glass flex min-h-16 items-center justify-between gap-[var(--space-md)] px-[var(--space-md)] sm:px-[var(--space-lg)]"
         >
           <a
             href="#inicio"

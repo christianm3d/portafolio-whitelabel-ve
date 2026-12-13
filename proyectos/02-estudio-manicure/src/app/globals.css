@@ -33,6 +33,8 @@
   --scrim-mid: oklch(19% 0.012 45 / 0.12);
   --overlay-scrim: oklch(19% 0.012 45 / 0.48);
   --glass-nav-bg: oklch(96.8% 0.005 260 / 0.88);
+  --glass-nav-edge: inset 0 1px 0 oklch(99.5% 0.003 260 / 0.92), inset 0 0 0 1px oklch(21% 0.014 40 / 0.08);
+  --shadow-nav: 0 10px 30px -18px oklch(28% 0.03 255 / 0.18);
   --glass-dark-bg: oklch(19% 0.012 45 / 0.78);
   --glass-dark-edge: inset 0 1px 0 oklch(99% 0.004 70 / 0.22), inset 0 0 0 1px oklch(99% 0.004 70 / 0.10);
   --glass-dark-divider: oklch(96% 0.006 70 / 0.18);
@@ -142,15 +144,18 @@
     background-color: var(--color-paper-2);
   }
 
-  .nav-bar,
+  .nav-glass {
+    background-color: var(--glass-nav-bg);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--glass-nav-edge), var(--shadow-nav);
+    -webkit-backdrop-filter: blur(16px) saturate(1.3);
+    backdrop-filter: blur(16px) saturate(1.3);
+  }
+
   .mobile-sticky-bar {
     background-color: var(--glass-nav-bg);
     -webkit-backdrop-filter: blur(16px) saturate(1.25);
     backdrop-filter: blur(16px) saturate(1.25);
-  }
-
-  .nav-bar {
-    border-bottom: 1px solid var(--color-rule);
   }
 
   .hero-heading {
