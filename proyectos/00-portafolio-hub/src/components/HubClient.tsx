@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { MotionConfig, motion } from "motion/react";
-import { ArrowDownRight, Layers, Moon, Pause, Play, Sun } from "lucide-react";
+import { ArrowDownRight, Layers, Moon, Sun } from "lucide-react";
 import { HubBotWidget } from "@/components/HubBotWidget";
+import { LoopVideoPlayer } from "@/components/LoopVideoPlayer";
 import { ProjectShowcaseSection } from "@/components/ProjectShowcaseSection";
 import { WhiteLabelDemoSection } from "@/components/WhiteLabelDemoSection";
 import { FrostedPrismBackdrop } from "@/components/motion/FrostedPrismBackdrop";
@@ -16,9 +17,7 @@ const THEME_STORAGE_KEY = "estudio_hub_theme_v1";
 
 export function HubClient() {
   const [theme, setTheme] = useState<HubTheme>("dark");
-  const [isPlaying, setIsPlaying] = useState(true);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
 
   useEffect(() => {
     try {
@@ -30,12 +29,6 @@ export function HubClient() {
     } catch {
       // Keep default dark Dusk theme
     }
-
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (reducedMotion.matches && videoRef.current) {
-      videoRef.current.pause();
-      setIsPlaying(false);
-    }
   }, []);
 
   const toggleTheme = () => {
@@ -46,18 +39,6 @@ export function HubClient() {
       window.localStorage.setItem(THEME_STORAGE_KEY, next);
     } catch {
       // Ignore storage errors
-    }
-  };
-
-  const toggleVideo = () => {
-    const video = videoRef.current;
-    if (!video) return;
-    if (video.paused) {
-      void video.play();
-      setIsPlaying(true);
-    } else {
-      video.pause();
-      setIsPlaying(false);
     }
   };
 
@@ -179,31 +160,11 @@ export function HubClient() {
                   className="flex flex-col gap-[var(--space-xs)]"
                 >
                   <ShowreelTiltStage>
-                    <video
-                      ref={videoRef}
+                    <LoopVideoPlayer
                       src={siteConfig.showreel.src}
                       poster={siteConfig.showreel.poster}
-                      autoPlay
-                      muted
-                      loop
-                      playsInline
-                      className="h-full w-full object-cover"
+                      title="Showreel maestro"
                     />
-                    <button
-                      type="button"
-                      onClick={toggleVideo}
-                      aria-label={isPlaying ? "Pausar showreel" : "Reproducir showreel"}
-                      className="video-ctrl absolute bottom-[var(--space-md)] left-[var(--space-md)] z-20"
-                    >
-                      {isPlaying ? (
-                        <Pause className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      ) : (
-                        <Play className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      )}
-                      <span className="tabular-nums">
-                        {isPlaying ? "Pausar" : "Reproducir"} ({siteConfig.showreel.durationLabel})
-                      </span>
-                    </button>
                   </ShowreelTiltStage>
 
                   <p className="text-[0.8125rem] text-[var(--color-muted)]">
@@ -222,8 +183,8 @@ export function HubClient() {
           <WhiteLabelDemoSection theme={theme} />
         </main>
 
-        <footer className="border-t border-[var(--color-rule)] bg-[var(--color-paper)] py-[var(--space-2xl)]">
-          <div className="hub-container flex flex-col gap-[var(--space-md)] md:flex-row md:items-end md:justify-between">
+        <footer className="border-t border-[var(--color-rule)] bg-[var(--color-paper)] pb-24 pt-[var(--space-2xl)] md:py-[var(--space-2xl)]">
+          <div className="hub-container flex flex-col gap-[var(--space-md)] md:flex-row md:items-end md:justify-between md:pr-56">
             <div>
               <p className="text-[1.125rem] font-semibold tracking-[-0.015em] text-[var(--color-ink)]">
                 {siteConfig.brand.name}

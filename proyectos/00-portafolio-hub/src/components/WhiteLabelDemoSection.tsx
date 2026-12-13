@@ -122,7 +122,7 @@ export function WhiteLabelDemoSection({ theme }: WhiteLabelDemoSectionProps) {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
                 transition={{ duration: 0.16, ease: EASE_OUT }}
-                className="overflow-x-auto rounded-[var(--radius-inner)] bg-[var(--color-well)] p-[var(--space-md)] text-[0.8125rem] leading-relaxed text-[var(--color-ink-2)]"
+                className="overflow-hidden whitespace-pre-wrap break-words rounded-[var(--radius-inner)] bg-[var(--color-well)] p-[var(--space-md)] text-[0.8125rem] leading-relaxed text-[var(--color-ink-2)]"
               >
                 <code>{active.sampleConfigSnippet}</code>
               </motion.pre>

@@ -5,6 +5,7 @@ import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
 import { Drawer } from "vaul";
 import { Check, ExternalLink, Film, Monitor, Smartphone, X } from "lucide-react";
+import { LoopVideoPlayer } from "@/components/LoopVideoPlayer";
 import { SpotlightSurface } from "@/components/motion/SpotlightSurface";
 import { siteConfig, type DemoProjectSpec } from "@/config/site.config";
 
@@ -126,7 +127,7 @@ export function ProjectShowcaseSection({ onDrawerOpenChange }: ProjectShowcaseSe
                   <div
                     role="tablist"
                     aria-label={`Capturas reales de ${project.name}`}
-                    className="flex flex-wrap items-center gap-2.5"
+                    className="no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5 sm:overflow-visible sm:pb-0"
                   >
                     {project.captures.map((cap) => {
                       const active = cap.id === activeCapture.id;
@@ -139,7 +140,7 @@ export function ProjectShowcaseSection({ onDrawerOpenChange }: ProjectShowcaseSe
                           onClick={() =>
                             setActiveTabByProject((prev) => ({ ...prev, [project.id]: cap.id }))
                           }
-                          className={`tab-pill inline-flex items-center gap-1.5 ${
+                          className={`tab-pill tab-pill--compact inline-flex shrink-0 items-center gap-1.5 ${
                             active ? "tab-pill--active" : ""
                           }`}
                         >
@@ -250,15 +251,11 @@ export function ProjectShowcaseSection({ onDrawerOpenChange }: ProjectShowcaseSe
                 </div>
 
                 <div className="stage-frame relative aspect-video w-full">
-                  <video
+                  <LoopVideoPlayer
                     key={videoProject.videoSrc}
                     src={videoProject.videoSrc}
                     poster={videoProject.videoPoster}
-                    controls
-                    autoPlay
-                    muted
-                    playsInline
-                    className="h-full w-full object-cover"
+                    title={videoProject.name}
                   />
                 </div>
 
