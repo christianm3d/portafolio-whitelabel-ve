@@ -132,26 +132,26 @@ export function AtelierPageClient() {
         <PoliciesLocationSection />
       </main>
 
-      <footer className="border-t border-[var(--color-rule)] bg-[var(--color-paper)] py-[var(--space-2xl)]">
+      <footer className="border-t border-[var(--color-dark-rule)] bg-[var(--color-espresso)] py-[var(--space-2xl)]">
         <div className="atelier-container flex flex-col gap-[var(--space-lg)] md:flex-row md:items-end md:justify-between md:pr-56">
           <div className="flex max-w-[48ch] flex-col gap-[var(--space-xs)]">
-            <p className="text-[1.125rem] font-medium tracking-[-0.015em] text-[var(--color-ink)]">
+            <p className="brand-wordmark text-[1.5rem] text-[var(--color-cream-ink)]">
               {siteConfig.brand.name}
             </p>
-            <p className="text-[0.875rem] text-[var(--color-ink-2)]">
+            <p className="text-[0.875rem] text-[var(--color-taupe-muted)]">
               {siteConfig.brand.zone}, {siteConfig.brand.city}. Instagram:{" "}
               {siteConfig.contact.instagram}.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-[var(--space-md)] text-[0.875rem]">
-            <a href="#catalogo" className="text-[var(--color-ink-2)] hover:text-[var(--color-ink)]">
+            <a href="#catalogo" className="text-[var(--color-taupe-muted)] hover:text-[var(--color-cream-ink)]">
               Catálogo
             </a>
-            <a href="#cotizar" className="text-[var(--color-ink-2)] hover:text-[var(--color-ink)]">
+            <a href="#cotizar" className="text-[var(--color-taupe-muted)] hover:text-[var(--color-cream-ink)]">
               Cotizador
             </a>
-            <a href="#estudio" className="text-[var(--color-ink-2)] hover:text-[var(--color-ink)]">
+            <a href="#estudio" className="text-[var(--color-taupe-muted)] hover:text-[var(--color-cream-ink)]">
               Políticas y ubicación
             </a>
           </div>
@@ -159,19 +159,19 @@ export function AtelierPageClient() {
       </footer>
 
       {/* Mobile Sticky Action Bar (< 768px) */}
-      <div className="mobile-sticky-bar fixed inset-x-0 bottom-0 z-40 border-t border-[var(--color-rule)] px-[var(--space-md)] py-[var(--space-xs)] md:hidden">
+      <div className="mobile-sticky-bar fixed inset-x-0 bottom-0 z-40 border-t border-[var(--color-dark-rule)] px-[var(--space-md)] py-[var(--space-xs)] md:hidden">
         <div className="grid grid-cols-3 gap-[var(--space-xs)]">
           <a
             href="#catalogo"
-            className="btn-secondary min-h-12 w-full px-2 text-[0.8125rem]"
+            className="btn-outline-dark min-h-12 w-full px-2 text-[0.8125rem]"
           >
-            <Heart className="h-4 w-4 shrink-0 text-[var(--color-accent)]" aria-hidden="true" />
+            <Heart className="h-4 w-4 shrink-0 text-[var(--color-champagne)]" aria-hidden="true" />
             <span className="tabular-nums">Favoritos ({favorites.length})</span>
           </a>
           <button
             type="button"
             onClick={handleJumpToQuote}
-            className="btn-primary min-h-12 w-full px-2 text-[0.8125rem]"
+            className="btn-champagne min-h-12 w-full px-2 text-[0.8125rem]"
           >
             <Calculator className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Cotizar</span>
@@ -179,7 +179,7 @@ export function AtelierPageClient() {
           <button
             type="button"
             onClick={() => setBotOpen((prev) => !prev)}
-            className="btn-secondary min-h-12 w-full px-2 text-[0.8125rem]"
+            className="btn-outline-dark min-h-12 w-full px-2 text-[0.8125rem]"
           >
             <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Ayuda</span>

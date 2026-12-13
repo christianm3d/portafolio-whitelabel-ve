@@ -233,7 +233,7 @@ export function QuoteBuilderSection({
   return (
     <section
       id="cotizar"
-      className="py-[var(--space-3xl)] md:py-[var(--space-section)]"
+      className="band-cream py-[var(--space-3xl)] md:py-[var(--space-section)]"
     >
       <div className="atelier-container">
         <div className="flex max-w-[48ch] flex-col gap-[var(--space-sm)]">
@@ -547,11 +547,11 @@ export function QuoteBuilderSection({
                   <p className="text-[0.8125rem] text-[var(--color-dark-muted)]">
                     {confirmed ? `Pase de pre-reserva (${confirmed.code})` : "Cotización en vivo"}
                   </p>
-                  <h3 className="mt-1 text-[1.375rem] font-medium tracking-[-0.02em] text-[var(--color-dark-ink)]">
+                  <h3 className="mt-1 text-[1.375rem] font-medium tracking-[-0.02em] text-[var(--color-cream-ink)]">
                     {selectedDesign ? `#${selectedDesign.code} ${selectedDesign.title}` : activeBaseService.name}
                   </h3>
                 </div>
-                <span className="tabular-nums inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--glass-dark-divider)] px-3 py-1 text-[0.8125rem] text-[var(--color-dark-ink)]">
+                <span className="tabular-nums inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--glass-dark-divider)] px-3 py-1 text-[0.8125rem] text-[var(--color-cream-ink)]">
                   <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{formatDurationEs(durationMin)}</span>
                 </span>
@@ -559,26 +559,26 @@ export function QuoteBuilderSection({
 
               <dl className="flex flex-col gap-[var(--space-sm)] border-t border-[var(--glass-dark-divider)] pt-[var(--space-md)] text-[0.9375rem]">
                 <div className="flex items-baseline justify-between gap-4">
-                  <dt className="text-[var(--color-dark-muted)]">Forma y largo</dt>
-                  <dd className="text-right font-medium text-[var(--color-dark-ink)]">
+                  <dt className="text-[var(--color-taupe-muted)]">Forma y largo</dt>
+                  <dd className="text-right font-medium text-[var(--color-cream-ink)]">
                     {shapeLabel}, {siteConfig.lengthSurcharges[selectedLength].label}
                   </dd>
                 </div>
 
                 <div className="flex items-baseline justify-between gap-4">
-                  <dt className="text-[var(--color-dark-muted)]">Extras</dt>
-                  <dd className="max-w-[26ch] text-right text-[0.875rem] text-[var(--color-dark-ink)]">
+                  <dt className="text-[var(--color-taupe-muted)]">Extras</dt>
+                  <dd className="max-w-[26ch] text-right text-[0.875rem] text-[var(--color-cream-ink)]">
                     {addonsSummaryText}
                   </dd>
                 </div>
 
                 <div className="flex items-baseline justify-between gap-4 border-t border-[var(--glass-dark-divider)] pt-[var(--space-sm)]">
-                  <dt className="font-medium text-[var(--color-dark-ink)]">Total estimado</dt>
+                  <dt className="font-medium text-[var(--color-cream-ink)]">Total estimado</dt>
                   <dd className="tabular-nums text-right">
-                    <span className="block text-[1.5rem] font-semibold text-[var(--color-dark-ink)]">
+                    <span className="block text-[1.5rem] font-semibold text-[var(--color-cream-ink)]">
                       {formatUsd(quote.totalUsd)}
                     </span>
-                    <span className="block text-[0.8125rem] text-[var(--color-dark-muted)]">
+                    <span className="block text-[0.8125rem] text-[var(--color-taupe-muted)]">
                       {quote.totalVes !== null
                         ? `${formatVes(quote.totalVes)} BCV`
                         : BCV_UNAVAILABLE_LABEL}
@@ -587,8 +587,8 @@ export function QuoteBuilderSection({
                 </div>
 
                 <div className="flex items-baseline justify-between gap-4">
-                  <dt className="text-[var(--color-dark-muted)]">Abono para apartar</dt>
-                  <dd className="tabular-nums text-right font-medium text-[var(--color-dark-ink)]">
+                  <dt className="text-[var(--color-taupe-muted)]">Abono para apartar</dt>
+                  <dd className="tabular-nums text-right font-medium text-[var(--color-cream-ink)]">
                     {formatUsd(quote.depositUsd)}
                     {quote.depositVes !== null ? ` (${formatVes(quote.depositVes)})` : ""}
                   </dd>
@@ -597,8 +597,8 @@ export function QuoteBuilderSection({
 
               {confirmed && (
                 <div className="flex flex-col gap-[var(--space-sm)] border-t border-[var(--glass-dark-divider)] pt-[var(--space-md)]">
-                  <p className="inline-flex items-center gap-1.5 text-[0.875rem] font-medium text-[var(--color-dark-ink)]">
-                    <Check className="h-4 w-4 text-[var(--color-dark-ink)]" aria-hidden="true" />
+                  <p className="inline-flex items-center gap-1.5 text-[0.875rem] font-medium text-[var(--color-cream-ink)]">
+                    <Check className="h-4 w-4 text-[var(--color-champagne)]" aria-hidden="true" />
                     <span>
                       Solicitud lista para {confirmed.clientName} ({confirmed.preferredDay})
                     </span>
@@ -607,7 +607,7 @@ export function QuoteBuilderSection({
                     href={confirmed.whatsappHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn-primary w-full"
+                    className="btn-champagne w-full"
                   >
                     <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>Enviar pre-reserva por WhatsApp</span>
@@ -618,7 +618,7 @@ export function QuoteBuilderSection({
               {/* Pago Movil 1-Click with required pre-transfer verification warning */}
               <div className="flex flex-col gap-[var(--space-xs)] border-t border-[var(--glass-dark-divider)] pt-[var(--space-md)]">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[0.875rem] font-medium text-[var(--color-dark-ink)]">
+                  <span className="text-[0.875rem] font-medium text-[var(--color-cream-ink)]">
                     Pago Móvil para abono
                   </span>
                   <button
@@ -630,11 +630,11 @@ export function QuoteBuilderSection({
                     <span>Copiar datos</span>
                   </button>
                 </div>
-                <p className="tabular-nums text-[0.8125rem] text-[var(--color-dark-muted)]">
+                <p className="tabular-nums text-[0.8125rem] text-[var(--color-taupe-muted)]">
                   {siteConfig.payments.pagoMovil.bank} / {siteConfig.payments.pagoMovil.idDocument} /{" "}
-                  {siteConfig.payments.pagoMovil.phone}
+                  <span className="whitespace-nowrap">{siteConfig.payments.pagoMovil.phone}</span>
                 </p>
-                <p className="text-[0.8125rem] font-medium text-[var(--color-dark-ink)]">
+                <p className="text-[0.8125rem] font-medium text-[var(--color-champagne)]">
                   {siteConfig.payments.pagoMovil.verificationNote}
                 </p>
               </div>

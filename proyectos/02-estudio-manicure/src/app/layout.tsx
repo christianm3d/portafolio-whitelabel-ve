@@ -1,19 +1,20 @@
 import type { Metadata } from "next";
-import { Funnel_Display, Funnel_Sans } from "next/font/google";
+import { Cormorant_Garamond, Manrope } from "next/font/google";
 import { siteConfig } from "@/config/site.config";
 import "./globals.css";
 
-const funnelDisplay = Funnel_Display({
+const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
-  variable: "--font-funnel-display",
+  style: ["normal", "italic"],
+  variable: "--font-editorial-serif",
   display: "swap",
 });
 
-const funnelSans = Funnel_Sans({
+const manrope = Manrope({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
-  variable: "--font-funnel-sans",
+  variable: "--font-editorial-sans",
   display: "swap",
 });
 
@@ -28,7 +29,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className={`${funnelDisplay.variable} ${funnelSans.variable}`}>
+    <html lang="es" className={`${cormorant.variable} ${manrope.variable}`}>
       <body>{children}</body>
     </html>
   );

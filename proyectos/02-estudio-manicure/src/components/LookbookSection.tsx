@@ -139,13 +139,15 @@ export function LookbookSection({
   return (
     <section
       id="catalogo"
-      className="band-paper-2 py-[var(--space-3xl)] md:py-[var(--space-section)]"
+      className="band-espresso-2 py-[var(--space-3xl)] md:py-[var(--space-section)]"
     >
       <div className="atelier-container">
         <div className="flex flex-col gap-[var(--space-lg)] lg:flex-row lg:items-end lg:justify-between">
           <div className="flex max-w-[46ch] flex-col gap-[var(--space-sm)]">
-            <h2 className="section-heading">Catálogo visual de acabados</h2>
-            <p className="section-lead">
+            <h2 className="section-heading text-[var(--color-cream-ink)]">
+              Catálogo visual de acabados
+            </h2>
+            <p className="section-lead text-[var(--color-taupe-muted)]">
               Toca cualquier diseño para ver qué incluye, guardarlo en tus favoritos o calcular el
               precio real según tu largo.
             </p>
@@ -156,7 +158,7 @@ export function LookbookSection({
               href={favoritesWhatsAppHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-primary w-fit"
+              className="btn-champagne w-fit"
             >
               <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>
@@ -190,7 +192,7 @@ export function LookbookSection({
                       layoutId="manicure-tech-pill"
                       transition={SPRING_PILL}
                       aria-hidden="true"
-                      className="absolute inset-0 rounded-full bg-[var(--color-ink)]"
+                      className="absolute inset-0 rounded-full bg-[var(--color-champagne)]"
                     />
                   )}
                   <span className="relative z-10">{TECHNIQUE_LABELS[key]}</span>
@@ -220,7 +222,7 @@ export function LookbookSection({
                       layoutId="manicure-style-pill"
                       transition={SPRING_PILL}
                       aria-hidden="true"
-                      className="absolute inset-0 rounded-full bg-[var(--color-ink)]"
+                      className="absolute inset-0 rounded-full bg-[var(--color-champagne)]"
                     />
                   )}
                   <span className="relative z-10">{STYLE_LABELS[key]}</span>
@@ -232,8 +234,8 @@ export function LookbookSection({
 
         {/* Lookbook Grid */}
         {filtered.length === 0 ? (
-          <div className="mt-[var(--space-xl)] border-t border-[var(--color-rule)] pt-[var(--space-lg)]">
-            <p className="text-[1rem] text-[var(--color-ink-2)]">
+          <div className="mt-[var(--space-xl)] border-t border-[var(--color-dark-rule)] pt-[var(--space-lg)]">
+            <p className="text-[1rem] text-[var(--color-taupe-muted)]">
               No hay diseños que combinen esa técnica y estilo. Puedes restablecer los filtros o
               enviarnos tu foto de inspiración por el asistente.
             </p>
@@ -243,7 +245,7 @@ export function LookbookSection({
                 setTechnique("all");
                 setStyleFilter("all");
               }}
-              className="btn-secondary mt-[var(--space-md)]"
+              className="btn-outline-dark mt-[var(--space-md)]"
             >
               Ver todo el catálogo
             </button>
@@ -280,14 +282,14 @@ export function LookbookSection({
                     className="lookbook-item h-full"
                   >
                     <SpotlightSurface
-                      accentHex="#B85C3A"
-                      className="surface-card card-interactive h-full p-3"
+                      accentHex="#D6B994"
+                      className="surface-dark-card card-interactive h-full p-3"
                     >
                       <div className="relative">
                         <button
                           type="button"
                           onClick={() => onOpenDrawerDesign(item)}
-                          className="relative block aspect-[4/5] w-full overflow-hidden rounded-[var(--radius-inner)] bg-[var(--color-paper-2)] text-left"
+                          className="relative block aspect-[4/5] w-full overflow-hidden rounded-[var(--radius-inner)] bg-[var(--color-espresso-3)] text-left"
                           aria-label={`Ver detalles de ${item.title} (${item.code})`}
                         >
                           <Image
@@ -325,33 +327,33 @@ export function LookbookSection({
 
                         {/* Subtle Dusk glass code/price strip */}
                         <div className="chip-glass pointer-events-none absolute inset-x-[var(--space-xs)] bottom-[var(--space-xs)] flex items-center justify-between gap-2 px-[var(--space-sm)] py-1.5 text-[0.8125rem]">
-                          <span className="tabular-nums font-medium text-[var(--color-dark-ink)]">
+                          <span className="tabular-nums font-medium text-[var(--color-cream-ink)]">
                             {item.code}
                           </span>
-                          <span className="tabular-nums font-semibold text-[var(--color-dark-ink)]">
+                          <span className="tabular-nums font-semibold text-[var(--color-cream-ink)]">
                             {formatUsd(item.basePriceUsd)}
                           </span>
                         </div>
                       </div>
 
-                      <div className="flex flex-1 flex-col gap-1.5 px-1 pt-1">
-                        <p className="truncate text-[0.75rem] font-medium text-[var(--color-muted)]">
+                      <div className="flex flex-1 flex-col gap-1.5 px-1 pt-2">
+                        <p className="truncate text-[0.75rem] font-medium text-[var(--color-taupe-muted)]">
                           {TECHNIQUE_LABELS[item.technique]} · {formatDurationEs(item.durationMin)}
                         </p>
-                        <h3 className="truncate text-[1.0625rem] font-medium tracking-[-0.015em] text-[var(--color-ink)]">
+                        <h3 className="truncate text-[1.0625rem] font-medium tracking-[-0.015em] text-[var(--color-cream-ink)]">
                           {item.title}
                         </h3>
-                        <p className="line-clamp-2 min-h-[2.5rem] text-[0.8125rem] leading-relaxed text-[var(--color-ink-2)]">
+                        <p className="line-clamp-2 min-h-[2.5rem] text-[0.8125rem] leading-relaxed text-[var(--color-taupe-muted)]">
                           {item.description}
                         </p>
-                        <div className="mt-auto flex items-center justify-between gap-2 border-t border-[var(--color-rule)] pt-2">
-                          <span className="truncate tabular-nums text-[0.75rem] text-[var(--color-muted)]">
+                        <div className="mt-auto flex items-center justify-between gap-2 border-t border-[var(--color-dark-rule)] pt-2">
+                          <span className="truncate tabular-nums text-[0.75rem] text-[var(--color-taupe-muted)]">
                             {ves !== null ? `Aprox. ${formatVes(ves)}` : BCV_UNAVAILABLE_LABEL}
                           </span>
                           <button
                             type="button"
                             onClick={() => onOpenDrawerDesign(item)}
-                            className="inline-flex shrink-0 items-center gap-0.5 text-[0.75rem] font-semibold text-[var(--color-accent)] hover:underline"
+                            className="inline-flex shrink-0 items-center gap-0.5 text-[0.75rem] font-semibold text-[var(--color-champagne)] hover:underline"
                           >
                             <span>Detalle</span>
                             <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />

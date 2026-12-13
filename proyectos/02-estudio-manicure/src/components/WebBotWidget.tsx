@@ -275,7 +275,7 @@ export function WebBotWidget({ isOpen, onToggle, onJumpToQuote }: WebBotWidgetPr
         onClick={() => onToggle(!isOpen)}
         aria-expanded={isOpen}
         aria-label={isOpen ? "Cerrar asistente" : "Abrir asistente y WhatsApp"}
-        className="btn-primary hidden shadow-lg md:inline-flex"
+        className="btn-champagne hidden shadow-lg md:inline-flex"
       >
         {isOpen ? (
           <X className="h-4 w-4 shrink-0" aria-hidden="true" />

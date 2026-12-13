@@ -5,7 +5,7 @@ export function PoliciesLocationSection() {
   return (
     <section
       id="estudio"
-      className="band-paper-2 py-[var(--space-3xl)] md:py-[var(--space-section)]"
+      className="band-cream-2 py-[var(--space-3xl)] md:py-[var(--space-section)]"
     >
       <div className="atelier-container">
         <div className="grid grid-cols-1 gap-[var(--space-2xl)] lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)]">

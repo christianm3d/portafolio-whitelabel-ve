@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { motion } from "motion/react";
-import { Calculator, CreditCard, MapPin, Palette, ShieldCheck } from "lucide-react";
+import { Calculator, CreditCard, Palette } from "lucide-react";
 import { siteConfig } from "@/config/site.config";
 import { BCV_UNAVAILABLE_LABEL, type BcvRateResult } from "@/lib/pricing";
 
@@ -21,24 +21,59 @@ export function HeroSection({ bcv }: HeroSectionProps) {
   return (
     <section
       id="inicio"
-      className="flex min-h-[calc(100svh-4.25rem)] items-center py-[var(--space-lg)] md:py-[var(--space-xl)]"
+      className="flex min-h-[calc(100svh-5rem)] items-center py-[var(--space-lg)] md:py-[var(--space-xl)]"
     >
       <div className="atelier-container">
-        <div className="grid grid-cols-1 items-center gap-[var(--space-xl)] lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-[var(--space-2xl)]">
+        <div className="grid grid-cols-1 items-center gap-[var(--space-xl)] lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:gap-[var(--space-2xl)]">
+          {/* Editorial Serif Typography Column */}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, ease: EASE_OUT }}
+            className="flex min-w-0 flex-col items-start gap-[var(--space-lg)]"
+          >
+            <div className="flex flex-col gap-[var(--space-md)]">
+              <h1 className="hero-heading">
+                Manicure limpia,{" "}
+                <span className="text-[var(--color-champagne)]">precisa</span> y a tu medida
+              </h1>
+              <p className="hero-lead">{siteConfig.brand.heroSubheadline}</p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-[var(--space-sm)]">
+              <a href="#catalogo" className="btn-champagne">
+                <Palette className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Explorar diseños</span>
+              </a>
+              <a href="#cotizar" className="btn-outline-dark">
+                <Calculator className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Cotizar cita</span>
+              </a>
+            </div>
+
+            <p className="w-full border-t border-[var(--color-dark-rule)] pt-[var(--space-md)] text-[0.875rem] text-[var(--color-taupe-muted)]">
+              {siteConfig.brand.zone} · {siteConfig.schedule.hoursLabel} · Abono{" "}
+              <span className="tabular-nums font-medium text-[var(--color-cream-ink)]">
+                ${siteConfig.policies.depositValue}
+              </span>
+            </p>
+          </motion.div>
+
+          {/* Boutique Portrait Stage + Floating Cream Appointment Card (N99° / THE NAIL BAR inspiration) */}
           <motion.div
             initial={{ opacity: 0, y: 14, scale: 0.985 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.44, delay: 0.05, ease: EASE_OUT }}
-            className="relative order-2 flex w-full flex-col gap-[var(--space-sm)] lg:order-1"
+            transition={{ duration: 0.44, delay: 0.06, ease: EASE_OUT }}
+            className="relative flex w-full flex-col gap-[var(--space-sm)]"
           >
-            <figure className="stage-frame relative aspect-[4/3] w-full lg:aspect-auto lg:h-[min(68dvh,560px)]">
+            <figure className="stage-frame relative aspect-[4/5] w-full lg:aspect-[5/5.6] lg:max-h-[600px]">
               <Image
                 src={siteConfig.brand.heroImage}
                 alt={siteConfig.brand.heroImageAlt}
                 fill
                 priority
                 fetchPriority="high"
-                sizes="(max-width: 1024px) 100vw, 58vw"
+                sizes="(max-width: 1024px) 100vw, 48vw"
                 className="object-cover object-center"
               />
               <div
@@ -47,82 +82,25 @@ export function HeroSection({ bcv }: HeroSectionProps) {
               />
             </figure>
 
-            <div className="chip-glass flex flex-col gap-[var(--space-xs)] px-[var(--space-md)] py-[var(--space-sm)] sm:absolute sm:inset-x-[var(--space-lg)] sm:bottom-[var(--space-lg)] sm:flex-row sm:items-center sm:justify-between sm:gap-[var(--space-md)]">
-              <p className="text-[0.9375rem] font-medium text-[var(--color-dark-ink)]">
-                {siteConfig.schedule.nextAvailabilityNote}
-              </p>
+            <div className="n99-float-card flex flex-col gap-2 p-[var(--space-md)] sm:absolute sm:bottom-[var(--space-lg)] sm:left-[var(--space-lg)] sm:right-[var(--space-lg)] sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="text-[0.75rem] font-medium text-[var(--color-muted)]">
+                  {siteConfig.brand.name} · {siteConfig.brand.city}
+                </p>
+                <p className="text-[0.9375rem] font-semibold text-[var(--color-ink)]">
+                  {siteConfig.schedule.nextAvailabilityNote}
+                </p>
+              </div>
 
-              <div className="flex items-center gap-[var(--space-xs)] border-t border-[var(--glass-dark-divider)] pt-[var(--space-xs)] text-[0.8125rem] sm:border-t-0 sm:border-l sm:pt-0 sm:pl-[var(--space-md)]">
+              <div className="flex items-center gap-[var(--space-xs)] border-t border-[var(--color-rule)] pt-2 text-[0.8125rem] sm:border-t-0 sm:border-l sm:pt-0 sm:pl-[var(--space-md)]">
                 <CreditCard
-                  className="h-3.5 w-3.5 shrink-0 text-[var(--color-dark-muted)]"
+                  className="h-3.5 w-3.5 shrink-0 text-[var(--color-accent)]"
                   aria-hidden="true"
                 />
-                <span className="tabular-nums font-medium text-[var(--color-dark-ink)]">
+                <span className="tabular-nums font-semibold text-[var(--color-ink)]">
                   {bcvStatusText}
                 </span>
               </div>
-            </div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, ease: EASE_OUT }}
-            className="order-1 flex min-w-0 flex-col items-start gap-[var(--space-lg)] lg:order-2"
-          >
-            <div className="flex flex-col gap-[var(--space-md)]">
-              <h1 className="hero-heading">{siteConfig.brand.heroHeadline}</h1>
-              <p className="hero-lead">{siteConfig.brand.heroSubheadline}</p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-[var(--space-sm)]">
-              <a href="#catalogo" className="btn-primary">
-                <Palette className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Explorar diseños</span>
-              </a>
-              <a href="#cotizar" className="btn-secondary">
-                <Calculator
-                  className="h-4 w-4 shrink-0 text-[var(--color-accent)]"
-                  aria-hidden="true"
-                />
-                <span>Cotizar cita</span>
-              </a>
-            </div>
-
-            <div className="w-full border-t border-[var(--color-rule)] pt-[var(--space-md)]">
-              <dl className="grid grid-cols-1 gap-[var(--space-sm)] text-[var(--text-sm)] sm:grid-cols-2">
-                <div className="flex items-start gap-[var(--space-xs)]">
-                  <MapPin
-                    className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-accent)]"
-                    aria-hidden="true"
-                  />
-                  <div>
-                    <dt className="sr-only">Ubicación y horario</dt>
-                    <dd className="font-medium text-[var(--color-ink)]">
-                      {siteConfig.brand.zone}
-                    </dd>
-                    <dd className="text-[var(--color-ink-2)]">
-                      {siteConfig.schedule.hoursLabel}
-                    </dd>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-[var(--space-xs)]">
-                  <ShieldCheck
-                    className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-accent)]"
-                    aria-hidden="true"
-                  />
-                  <div>
-                    <dt className="sr-only">Pagos y abono</dt>
-                    <dd className="font-medium text-[var(--color-ink)]">
-                      Aparta tu turno con ${siteConfig.policies.depositValue}
-                    </dd>
-                    <dd className="text-[var(--color-ink-2)]">
-                      Pago Móvil BCV, Zelle, Binance y Cashea
-                    </dd>
-                  </div>
-                </div>
-              </dl>
             </div>
           </motion.div>
         </div>
