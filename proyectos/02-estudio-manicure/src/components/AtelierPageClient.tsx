@@ -7,6 +7,7 @@ import { Toaster, toast } from "sonner";
 import { HeroSection } from "@/components/HeroSection";
 import { LookbookSection } from "@/components/LookbookSection";
 import { Navbar } from "@/components/Navbar";
+import { PaletteFloatingDock } from "@/components/PaletteFloatingDock";
 import { PoliciesLocationSection } from "@/components/PoliciesLocationSection";
 import { QuoteBuilderSection } from "@/components/QuoteBuilderSection";
 import { WebBotWidget } from "@/components/WebBotWidget";
@@ -144,7 +145,7 @@ export function AtelierPageClient() {
       <div data-theme={palette} className="min-h-[100svh] pb-20 md:pb-0">
       <Toaster position="top-center" richColors />
 
-      <Navbar palette={palette} onChangePalette={handleChangePalette} />
+      <Navbar />
 
       <main>
         <HeroSection bcv={bcv} />
@@ -219,6 +220,8 @@ export function AtelierPageClient() {
           </button>
         </div>
       </div>
+
+      <PaletteFloatingDock palette={palette} onChangePalette={handleChangePalette} />
 
       <WebBotWidget
         isOpen={botOpen}
