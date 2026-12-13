@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { MotionConfig } from "motion/react";
 import { Toaster, toast } from "sonner";
 import {
   ClipboardList,
@@ -17,6 +18,7 @@ import { HeroSection } from "@/components/HeroSection";
 import { Navbar } from "@/components/Navbar";
 import { PriceListSection } from "@/components/PriceListSection";
 import { WebBotWidget } from "@/components/WebBotWidget";
+import { LenisSmoothScroll } from "@/components/motion/LenisSmoothScroll";
 import { siteConfig } from "@/config/site.config";
 import { formatUsd, type BcvRateResult, type CartOrderItem } from "@/lib/pricing";
 
@@ -28,6 +30,7 @@ export function ButcherPageClient() {
   });
   const [cartItems, setCartItems] = useState<CartOrderItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
+  const [configDrawerOpen, setConfigDrawerOpen] = useState(false);
   const [botOpen, setBotOpen] = useState(false);
 
   useEffect(() => {
@@ -61,17 +64,23 @@ export function ButcherPageClient() {
   );
 
   return (
-    <div className="min-h-[100svh] pb-20 md:pb-0">
-      <Toaster position="top-center" richColors />
+    <MotionConfig reducedMotion="user">
+      <LenisSmoothScroll enabled paused={cartOpen || configDrawerOpen} />
+      <div className="min-h-[100svh] pb-20 md:pb-0">
+        <Toaster position="top-center" richColors />
 
-      <div className="hero-canvas">
-        <Navbar cartCount={cartItems.length} onOpenCart={() => setCartOpen(true)} />
-        <HeroSection bcv={bcv} />
-      </div>
+        <div className="hero-canvas">
+          <Navbar cartCount={cartItems.length} onOpenCart={() => setCartOpen(true)} />
+          <HeroSection bcv={bcv} />
+        </div>
 
-      <main>
-        <PriceListSection bcv={bcv} onAddToCart={handleAddToCart} />
-        <CombosSection bcv={bcv} onAddCombo={handleAddToCart} />
+        <main>
+          <PriceListSection
+            bcv={bcv}
+            onAddToCart={handleAddToCart}
+            onDrawerOpenChange={setConfigDrawerOpen}
+          />
+          <CombosSection bcv={bcv} onAddCombo={handleAddToCart} />
 
         {/* Location & Demo Tracking Band */}
         <section
@@ -148,7 +157,7 @@ export function ButcherPageClient() {
       </main>
 
       <footer className="border-t border-[var(--color-rule)] bg-[var(--color-paper)] py-[var(--space-2xl)]">
-        <div className="butcher-container flex flex-col gap-[var(--space-lg)] md:flex-row md:items-end md:justify-between">
+        <div className="butcher-container flex flex-col gap-[var(--space-lg)] md:flex-row md:items-end md:justify-between md:pr-56">
           <div>
             <p className="text-[1.125rem] font-semibold tracking-[-0.015em] text-[var(--color-ink)]">
               {siteConfig.brand.name}
@@ -216,5 +225,6 @@ export function ButcherPageClient() {
 
       <WebBotWidget bcv={bcv} isOpen={botOpen} onToggle={setBotOpen} />
     </div>
+    </MotionConfig>
   );
 }

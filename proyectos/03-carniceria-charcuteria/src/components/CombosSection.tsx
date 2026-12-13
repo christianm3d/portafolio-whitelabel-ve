@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { motion } from "motion/react";
 import { ShoppingBag } from "lucide-react";
 import { siteConfig, type ButcherProduct } from "@/config/site.config";
 import {
@@ -16,6 +17,8 @@ interface CombosSectionProps {
   bcv: BcvRateResult;
   onAddCombo: (item: CartOrderItem) => void;
 }
+
+const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 
 export function CombosSection({ bcv, onAddCombo }: CombosSectionProps) {
   const combos = siteConfig.products.filter(
@@ -52,14 +55,18 @@ export function CombosSection({ bcv, onAddCombo }: CombosSectionProps) {
         </div>
 
         <div className="mt-[var(--space-xl)] grid grid-cols-1 gap-[var(--space-xl)] lg:grid-cols-2">
-          {combos.map((combo) => {
+          {combos.map((combo, index) => {
             const ves = convertUsdToVes(combo.priceUsd, bcv.rate);
             return (
-              <article
+              <motion.article
                 key={combo.id}
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.42, delay: index * 0.08, ease: EASE_OUT }}
                 className="grid grid-cols-1 gap-[var(--space-lg)] border-t border-[var(--color-rule)] pt-[var(--space-lg)] sm:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] sm:items-center"
               >
-                <div className="stage-frame relative aspect-[4/3] w-full">
+                <div className="stage-frame card-interactive relative aspect-[4/3] w-full">
                   <Image
                     src={combo.image}
                     alt={combo.name}
@@ -69,11 +76,11 @@ export function CombosSection({ bcv, onAddCombo }: CombosSectionProps) {
                   />
                 </div>
 
-                <div className="flex flex-col gap-[var(--space-sm)]">
-                  <h3 className="text-[1.25rem] font-semibold tracking-[-0.015em] text-[var(--color-ink)]">
+                <div className="flex min-w-0 flex-col gap-[var(--space-sm)]">
+                  <h3 className="truncate text-[1.25rem] font-semibold tracking-[-0.015em] text-[var(--color-ink)]">
                     {combo.name}
                   </h3>
-                  <p className="text-[0.9375rem] leading-relaxed text-[var(--color-ink-2)]">
+                  <p className="line-clamp-2 min-h-[2.85rem] text-[0.9375rem] leading-relaxed text-[var(--color-ink-2)]">
                     {combo.description}
                   </p>
                   <div className="pt-1">
@@ -95,7 +102,7 @@ export function CombosSection({ bcv, onAddCombo }: CombosSectionProps) {
                     </button>
                   </div>
                 </div>
-              </article>
+              </motion.article>
             );
           })}
         </div>

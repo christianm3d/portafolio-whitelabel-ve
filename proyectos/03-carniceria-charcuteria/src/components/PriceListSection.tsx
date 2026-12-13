@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Image from "next/image";
+import { AnimatePresence, motion } from "motion/react";
 import { Drawer } from "vaul";
 import {
   LayoutGrid,
@@ -10,13 +11,18 @@ import {
   Scale,
   Search,
   ShoppingBag,
+  Utensils,
   X,
 } from "lucide-react";
+import { SpotlightSurface } from "@/components/motion/SpotlightSurface";
 import {
   siteConfig,
   type ButcherProduct,
   type ProductCategory,
 } from "@/config/site.config";
+
+const SPRING_PILL = { type: "spring" as const, duration: 0.34, bounce: 0.14 };
+const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 import {
   BCV_UNAVAILABLE_LABEL,
   MIN_BUDGET_USD,
@@ -46,9 +52,14 @@ const BUDGET_PRESETS = [3, 5, 10, 15];
 interface PriceListSectionProps {
   bcv: BcvRateResult;
   onAddToCart: (item: CartOrderItem) => void;
+  onDrawerOpenChange?: (open: boolean) => void;
 }
 
-export function PriceListSection({ bcv, onAddToCart }: PriceListSectionProps) {
+export function PriceListSection({
+  bcv,
+  onAddToCart,
+  onDrawerOpenChange,
+}: PriceListSectionProps) {
   const [category, setCategory] = useState<"all" | ProductCategory>("all");
   const [query, setQuery] = useState("");
   const [viewMode, setViewMode] = useState<"cards" | "list">("cards");
@@ -83,11 +94,17 @@ export function PriceListSection({ bcv, onAddToCart }: PriceListSectionProps) {
   const openConfigurator = (product: ButcherProduct) => {
     if (!product.inStock) return;
     setActiveProduct(product);
+    onDrawerOpenChange?.(true);
     setOrderMode("weight");
     setSelectedGrams(product.weightOptionsGrams?.[0] ?? 500);
     setBudgetAmount("5");
     setSelectedCut(product.cutOptions?.[0] ?? "");
     setUnitQty(1);
+  };
+
+  const closeConfigurator = () => {
+    setActiveProduct(null);
+    onDrawerOpenChange?.(false);
   };
 
   const parsedBudget = Number(budgetAmount);
@@ -151,7 +168,7 @@ export function PriceListSection({ bcv, onAddToCart }: PriceListSectionProps) {
             };
 
     onAddToCart(item);
-    setActiveProduct(null);
+    closeConfigurator();
   };
 
   return (
@@ -170,59 +187,80 @@ export function PriceListSection({ bcv, onAddToCart }: PriceListSectionProps) {
           </div>
 
           <div className="flex flex-wrap items-center gap-[var(--space-sm)]">
-            {/* Currency switcher */}
+            {/* Currency switcher with Motion layoutId */}
             <div
               role="group"
               aria-label="Moneda de precios"
               className="segmented-track inline-flex items-center gap-1 p-1"
             >
-              <button
-                type="button"
-                onClick={() => setCurrency("USD")}
-                aria-pressed={effectiveCurrency === "USD"}
-                className={`segmented-btn ${effectiveCurrency === "USD" ? "segmented-btn--active" : ""}`}
-              >
-                USD ($)
-              </button>
-              <button
-                type="button"
-                onClick={() => setCurrency("VES")}
-                disabled={!hasValidBcv}
-                aria-pressed={effectiveCurrency === "VES"}
-                className={`segmented-btn ${effectiveCurrency === "VES" ? "segmented-btn--active" : ""}`}
-              >
-                Bs. BCV
-              </button>
+              {(["USD", "VES"] as const).map((code) => {
+                const isActive = effectiveCurrency === code;
+                const disabled = code === "VES" && !hasValidBcv;
+                return (
+                  <button
+                    key={code}
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => setCurrency(code)}
+                    aria-pressed={isActive}
+                    className={`segmented-btn ${isActive ? "segmented-btn--active" : ""}`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="butcher-currency-pill"
+                        transition={SPRING_PILL}
+                        aria-hidden="true"
+                        className="absolute inset-0 rounded-full bg-[var(--color-ink)]"
+                      />
+                    )}
+                    <span className="relative z-10">{code === "USD" ? "USD ($)" : "Bs. BCV"}</span>
+                  </button>
+                );
+              })}
             </div>
 
-            {/* Cards vs Compact Price Sheet view toggle */}
+            {/* Cards vs Compact Price Sheet view toggle with Motion layoutId */}
             <div
               role="group"
               aria-label="Modo de visualización"
               className="segmented-track inline-flex items-center gap-1 p-1"
             >
-              <button
-                type="button"
-                onClick={() => setViewMode("cards")}
-                aria-pressed={viewMode === "cards"}
-                className={`segmented-btn inline-flex items-center gap-1.5 ${
-                  viewMode === "cards" ? "segmented-btn--active" : ""
-                }`}
-              >
-                <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Tarjetas</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode("list")}
-                aria-pressed={viewMode === "list"}
-                className={`segmented-btn inline-flex items-center gap-1.5 ${
-                  viewMode === "list" ? "segmented-btn--active" : ""
-                }`}
-              >
-                <List className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Lista rápida</span>
-              </button>
+              {(
+                [
+                  { id: "cards", label: "Tarjetas" },
+                  { id: "list", label: "Lista rápida" },
+                ] as const
+              ).map((tab) => {
+                const isActive = viewMode === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setViewMode(tab.id)}
+                    aria-pressed={isActive}
+                    className={`segmented-btn inline-flex items-center gap-1.5 ${
+                      isActive ? "segmented-btn--active" : ""
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="butcher-view-pill"
+                        transition={SPRING_PILL}
+                        aria-hidden="true"
+                        className="absolute inset-0 rounded-full bg-[var(--color-ink)]"
+                      />
+                    )}
+                    <span className="relative z-10 inline-flex items-center gap-1.5">
+                      {tab.id === "cards" ? (
+                        <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
+                      ) : (
+                        <List className="h-3.5 w-3.5" aria-hidden="true" />
+                      )}
+                      <span>{tab.label}</span>
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -245,7 +283,15 @@ export function PriceListSection({ bcv, onAddToCart }: PriceListSectionProps) {
                   onClick={() => setCategory(key)}
                   className={`filter-pill ${active ? "filter-pill--active" : ""}`}
                 >
-                  {CATEGORY_LABELS[key]}
+                  {active && (
+                    <motion.span
+                      layoutId="butcher-category-pill"
+                      transition={SPRING_PILL}
+                      aria-hidden="true"
+                      className="absolute inset-0 rounded-full bg-[var(--color-ink)]"
+                    />
+                  )}
+                  <span className="relative z-10">{CATEGORY_LABELS[key]}</span>
                 </button>
               );
             })}
@@ -350,96 +396,124 @@ export function PriceListSection({ bcv, onAddToCart }: PriceListSectionProps) {
             </div>
           </div>
         ) : (
-          /* Rounded 18px editorial cards */
-          <div className="mt-[var(--space-xl)] grid grid-cols-1 gap-[var(--space-lg)] sm:grid-cols-2 lg:grid-cols-3">
-            {filteredProducts.map((product) => {
-              const ves = convertUsdToVes(product.priceUsd, bcv.rate);
-              const unitSuffix = product.saleMode === "weight" ? "/kg" : " c/u";
-              const primaryPrice =
-                effectiveCurrency === "VES" && ves !== null
-                  ? `${formatVes(ves)}${unitSuffix}`
-                  : `${formatUsd(product.priceUsd)}${unitSuffix}`;
+          /* Pixel-aligned 18px editorial cards with burgundy Spotlight */
+          <motion.div
+            layout
+            className="mt-[var(--space-xl)] grid grid-cols-1 gap-[var(--space-lg)] sm:grid-cols-2 lg:grid-cols-3"
+          >
+            <AnimatePresence mode="popLayout">
+              {filteredProducts.map((product) => {
+                const ves = convertUsdToVes(product.priceUsd, bcv.rate);
+                const unitSuffix = product.saleMode === "weight" ? "/kg" : " c/u";
+                const primaryPrice =
+                  effectiveCurrency === "VES" && ves !== null
+                    ? `${formatVes(ves)}${unitSuffix}`
+                    : `${formatUsd(product.priceUsd)}${unitSuffix}`;
 
-              return (
-                <article
-                  key={product.id}
-                  className="surface-card flex flex-col justify-between overflow-hidden"
-                >
-                  <div>
-                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-[var(--color-paper-2)]">
-                      <Image
-                        src={product.image}
-                        alt={product.name}
-                        fill
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                        className={`object-cover ${!product.inStock ? "grayscale opacity-60" : ""}`}
-                      />
-                    </div>
+                const prepSummary =
+                  product.cutOptions && product.cutOptions.length > 0
+                    ? `Cortes: ${product.cutOptions.slice(0, 2).join(" · ")}`
+                    : "Paquete cerrado listo para retirar o delivery";
 
-                    <div className="flex flex-col gap-[var(--space-xs)] p-[var(--space-lg)] pb-[var(--space-md)]">
-                      <div className="flex items-start justify-between gap-2">
-                        <h3 className="text-[1.125rem] font-semibold tracking-[-0.015em] text-[var(--color-ink)]">
-                          {product.name}
-                        </h3>
-                        <span className="shrink-0 text-[0.75rem] font-medium text-[var(--color-muted)]">
-                          {CATEGORY_LABELS[product.category]}
-                        </span>
-                      </div>
-                      <p className="text-[0.875rem] leading-relaxed text-[var(--color-ink-2)]">
-                        {product.description}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col gap-[var(--space-md)] border-t border-[var(--color-rule)] p-[var(--space-lg)] pt-[var(--space-md)]">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <div>
-                        <p className="tabular-nums text-[1.375rem] font-semibold text-[var(--color-ink)]">
-                          {primaryPrice}
-                        </p>
-                        <p className="tabular-nums text-[0.8125rem] text-[var(--color-muted)]">
-                          {effectiveCurrency === "VES"
-                            ? `Ref. ${formatUsd(product.priceUsd)}${unitSuffix}`
-                            : ves !== null
-                              ? `Aprox. ${formatVes(ves)} BCV`
-                              : BCV_UNAVAILABLE_LABEL}
-                        </p>
-                      </div>
-                      {product.saleMode === "weight" && product.inStock && (
-                        <span className="text-[0.75rem] text-[var(--color-ink-2)]">
-                          Por gramos o $
-                        </span>
-                      )}
-                    </div>
-
-                    <button
-                      type="button"
-                      disabled={!product.inStock}
-                      onClick={() => openConfigurator(product)}
-                      className={
-                        product.inStock
-                          ? "btn-primary w-full"
-                          : "btn-secondary w-full cursor-not-allowed opacity-55"
-                      }
+                return (
+                  <motion.article
+                    key={product.id}
+                    layout
+                    initial={{ opacity: 0, y: 10, scale: 0.985 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.985 }}
+                    transition={{ duration: 0.24, ease: EASE_OUT }}
+                    className="h-full"
+                  >
+                    <SpotlightSurface
+                      accentHex="#A63232"
+                      className="surface-card card-interactive h-full"
                     >
-                      {product.inStock ? (
-                        <>
-                          <ShoppingBag className="h-4 w-4 shrink-0" aria-hidden="true" />
-                          <span>
-                            {product.saleMode === "weight"
-                              ? "Elegir peso o monto"
-                              : "Agregar al pedido"}
-                          </span>
-                        </>
-                      ) : (
-                        <span>Agotado temporalmente</span>
-                      )}
-                    </button>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+                      <div>
+                        <div className="relative aspect-[16/10] w-full overflow-hidden bg-[var(--color-paper-2)]">
+                          <Image
+                            src={product.image}
+                            alt={product.name}
+                            fill
+                            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                            className={`object-cover ${!product.inStock ? "grayscale opacity-60" : ""}`}
+                          />
+                        </div>
+
+                        <div className="flex flex-col gap-2 p-[var(--space-lg)] pb-[var(--space-md)]">
+                          <div className="flex min-h-5 items-center justify-between gap-2 text-[0.75rem] font-medium text-[var(--color-muted)]">
+                            <span>{CATEGORY_LABELS[product.category]}</span>
+                            <span className="truncate">
+                              {!product.inStock
+                                ? "Agotado hoy"
+                                : product.saleMode === "weight"
+                                  ? "Por gramos o $"
+                                  : "Paquete cerrado"}
+                            </span>
+                          </div>
+
+                          <h3 className="truncate text-[1.125rem] font-semibold tracking-[-0.015em] text-[var(--color-ink)]">
+                            {product.name}
+                          </h3>
+
+                          <p className="line-clamp-2 min-h-[2.65rem] text-[0.875rem] leading-relaxed text-[var(--color-ink-2)]">
+                            {product.description}
+                          </p>
+
+                          <p className="flex items-center gap-1.5 truncate text-[0.75rem] text-[var(--color-muted)]">
+                            <Utensils
+                              className="h-3.5 w-3.5 shrink-0 text-[var(--color-accent)]"
+                              aria-hidden="true"
+                            />
+                            <span className="truncate">{prepSummary}</span>
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-col gap-[var(--space-md)] border-t border-[var(--color-rule)] p-[var(--space-lg)] pt-[var(--space-md)]">
+                        <div>
+                          <p className="tabular-nums text-[1.375rem] font-semibold leading-tight text-[var(--color-ink)]">
+                            {primaryPrice}
+                          </p>
+                          <p className="mt-0.5 tabular-nums text-[0.8125rem] text-[var(--color-muted)]">
+                            {effectiveCurrency === "VES"
+                              ? `Ref. ${formatUsd(product.priceUsd)}${unitSuffix}`
+                              : ves !== null
+                                ? `Aprox. ${formatVes(ves)} BCV`
+                                : BCV_UNAVAILABLE_LABEL}
+                          </p>
+                        </div>
+
+                        <button
+                          type="button"
+                          disabled={!product.inStock}
+                          onClick={() => openConfigurator(product)}
+                          className={
+                            product.inStock
+                              ? "btn-primary w-full"
+                              : "btn-secondary w-full cursor-not-allowed opacity-55"
+                          }
+                        >
+                          {product.inStock ? (
+                            <>
+                              <ShoppingBag className="h-4 w-4 shrink-0" aria-hidden="true" />
+                              <span>
+                                {product.saleMode === "weight"
+                                  ? "Elegir peso o monto"
+                                  : "Agregar al pedido"}
+                              </span>
+                            </>
+                          ) : (
+                            <span>Agotado temporalmente</span>
+                          )}
+                        </button>
+                      </div>
+                    </SpotlightSurface>
+                  </motion.article>
+                );
+              })}
+            </AnimatePresence>
+          </motion.div>
         )}
       </div>
 
@@ -447,7 +521,7 @@ export function PriceListSection({ bcv, onAddToCart }: PriceListSectionProps) {
       <Drawer.Root
         open={activeProduct !== null}
         onOpenChange={(open) => {
-          if (!open) setActiveProduct(null);
+          if (!open) closeConfigurator();
         }}
       >
         <Drawer.Portal>
@@ -468,7 +542,7 @@ export function PriceListSection({ bcv, onAddToCart }: PriceListSectionProps) {
                   </div>
                   <button
                     type="button"
-                    onClick={() => setActiveProduct(null)}
+                    onClick={closeConfigurator}
                     aria-label="Cerrar selector"
                     className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[var(--color-ink-2)] hover:bg-[var(--color-paper-2)]"
                   >
@@ -484,22 +558,33 @@ export function PriceListSection({ bcv, onAddToCart }: PriceListSectionProps) {
                       aria-label="Modo de compra"
                       className="segmented-track grid grid-cols-2 gap-1 p-1"
                     >
-                      <button
-                        type="button"
-                        onClick={() => setOrderMode("weight")}
-                        aria-pressed={orderMode === "weight"}
-                        className={`segmented-btn ${orderMode === "weight" ? "segmented-btn--active" : ""}`}
-                      >
-                        Por gramos
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setOrderMode("budget")}
-                        aria-pressed={orderMode === "budget"}
-                        className={`segmented-btn ${orderMode === "budget" ? "segmented-btn--active" : ""}`}
-                      >
-                        Por monto ($)
-                      </button>
+                      {(
+                        [
+                          { id: "weight", label: "Por gramos" },
+                          { id: "budget", label: "Por monto ($)" },
+                        ] as const
+                      ).map((modeItem) => {
+                        const isActive = orderMode === modeItem.id;
+                        return (
+                          <button
+                            key={modeItem.id}
+                            type="button"
+                            onClick={() => setOrderMode(modeItem.id)}
+                            aria-pressed={isActive}
+                            className={`segmented-btn ${isActive ? "segmented-btn--active" : ""}`}
+                          >
+                            {isActive && (
+                              <motion.span
+                                layoutId="butcher-ordermode-pill"
+                                transition={SPRING_PILL}
+                                aria-hidden="true"
+                                className="absolute inset-0 rounded-full bg-[var(--color-ink)]"
+                              />
+                            )}
+                            <span className="relative z-10">{modeItem.label}</span>
+                          </button>
+                        );
+                      })}
                     </div>
 
                     {orderMode === "weight" ? (

@@ -1,7 +1,8 @@
 "use client";
 
-import { use, useEffect, useState, type MouseEvent } from "react";
+import { use, useEffect, useState } from "react";
 import Link from "next/link";
+import { MotionConfig } from "motion/react";
 import { toast, Toaster } from "sonner";
 import {
   ArrowLeft,
@@ -11,6 +12,7 @@ import {
   MessageCircle,
   Scale,
 } from "lucide-react";
+import { GlassTiltCard } from "@/components/motion/GlassTiltCard";
 import { siteConfig } from "@/config/site.config";
 import {
   ORDER_STATUS_LABELS,
@@ -43,7 +45,6 @@ export default function OrderTrackingPage({
     updatedAt: null,
     source: null,
   });
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 30 });
 
   useEffect(() => {
     let active = true;
@@ -89,20 +90,6 @@ export default function OrderTrackingPage({
     }
   };
 
-  const handleTicketMove = (event: MouseEvent<HTMLDivElement>) => {
-    const rect = event.currentTarget.getBoundingClientRect();
-    const px = (event.clientX - rect.left) / rect.width;
-    const py = (event.clientY - rect.top) / rect.height;
-    setTilt({
-      rx: (0.5 - py) * 6,
-      ry: (px - 0.5) * 6,
-      gx: Math.round(px * 100),
-      gy: Math.round(py * 100),
-    });
-  };
-
-  const resetTicketTilt = () => setTilt({ rx: 0, ry: 0, gx: 50, gy: 30 });
-
   const flowSteps = order ? getFlowSteps(order.fulfillment) : [];
   const currentStepIdx = order ? flowSteps.indexOf(order.status) : -1;
 
@@ -126,7 +113,8 @@ export default function OrderTrackingPage({
     : "#";
 
   return (
-    <div className="min-h-[100svh] bg-[var(--color-paper)] py-[var(--space-xl)]">
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-[100svh] bg-[var(--color-paper)] py-[var(--space-xl)]">
       <Toaster position="top-center" richColors />
       <div className="butcher-container flex flex-col gap-[var(--space-xl)]">
         <header className="flex flex-col gap-[var(--space-sm)] border-b border-[var(--color-rule)] pb-[var(--space-lg)] md:flex-row md:items-end md:justify-between">
@@ -253,17 +241,11 @@ export default function OrderTrackingPage({
               </div>
             </div>
 
-            {/* Right column: Micro-3D CSS Butcher Order Ticket */}
-            <div className="pass-perspective">
-              <div
-                onMouseMove={handleTicketMove}
-                onMouseLeave={resetTicketTilt}
-                style={{
-                  transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
-                  backgroundImage: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, var(--pass-sheen), transparent 60%)`,
-                }}
-                className="panel-dark pass-3d flex flex-col gap-[var(--space-lg)] p-[var(--space-lg)] md:p-[var(--space-xl)]"
-              >
+            {/* Right column: Micro-3D Butcher Order Ticket with Diagonal Crystal Sheen */}
+            <GlassTiltCard
+              active
+              className="panel-dark flex flex-col gap-[var(--space-lg)] p-[var(--space-lg)] md:p-[var(--space-xl)]"
+            >
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <p className="text-[0.8125rem] text-[var(--color-dark-muted)]">
@@ -335,11 +317,11 @@ export default function OrderTrackingPage({
                     {siteConfig.payments.pagoMovil.verificationNote}
                   </p>
                 </div>
-              </div>
-            </div>
+            </GlassTiltCard>
           </div>
         )}
       </div>
     </div>
+    </MotionConfig>
   );
 }

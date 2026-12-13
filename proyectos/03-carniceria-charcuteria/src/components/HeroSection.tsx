@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { motion } from "motion/react";
 import { CreditCard, ListFilter, MapPin, PackageSearch, Truck } from "lucide-react";
 import { siteConfig } from "@/config/site.config";
 import { BCV_UNAVAILABLE_LABEL, type BcvRateResult } from "@/lib/pricing";
@@ -9,6 +10,8 @@ import { BCV_UNAVAILABLE_LABEL, type BcvRateResult } from "@/lib/pricing";
 interface HeroSectionProps {
   bcv: BcvRateResult;
 }
+
+const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 
 export function HeroSection({ bcv }: HeroSectionProps) {
   const bcvStatusText =
@@ -23,7 +26,12 @@ export function HeroSection({ bcv }: HeroSectionProps) {
     >
       <div className="butcher-container">
         <div className="grid grid-cols-1 items-center gap-[var(--space-xl)] lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:gap-[var(--space-2xl)]">
-          <div className="flex min-w-0 flex-col items-start gap-[var(--space-lg)]">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, ease: EASE_OUT }}
+            className="flex min-w-0 flex-col items-start gap-[var(--space-lg)]"
+          >
             <div className="flex flex-col gap-[var(--space-md)]">
               <h1 className="hero-heading">{siteConfig.brand.heroHeadline}</h1>
               <p className="hero-lead">{siteConfig.brand.heroSubheadline}</p>
@@ -76,9 +84,14 @@ export function HeroSection({ bcv }: HeroSectionProps) {
                 </div>
               </dl>
             </div>
-          </div>
+          </motion.div>
 
-          <div className="relative flex w-full flex-col gap-[var(--space-sm)]">
+          <motion.div
+            initial={{ opacity: 0, y: 14, scale: 0.985 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.44, delay: 0.05, ease: EASE_OUT }}
+            className="relative flex w-full flex-col gap-[var(--space-sm)]"
+          >
             <figure className="stage-frame relative aspect-[4/3] w-full lg:aspect-auto lg:h-[min(66dvh,540px)]">
               <Image
                 src={siteConfig.brand.heroImage}
@@ -96,14 +109,9 @@ export function HeroSection({ bcv }: HeroSectionProps) {
             </figure>
 
             <div className="chip-glass flex flex-col gap-[var(--space-xs)] px-[var(--space-md)] py-[var(--space-sm)] sm:absolute sm:inset-x-[var(--space-lg)] sm:bottom-[var(--space-lg)] sm:flex-row sm:items-center sm:justify-between sm:gap-[var(--space-md)]">
-              <div className="flex flex-col gap-0.5">
-                <span className="text-[0.8125rem] text-[var(--color-dark-muted)]">
-                  {siteConfig.brand.priceListLabel}
-                </span>
-                <span className="text-[0.9375rem] font-medium text-[var(--color-dark-ink)]">
-                  Cortes picados al momento
-                </span>
-              </div>
+              <p className="text-[0.9375rem] font-medium text-[var(--color-dark-ink)]">
+                {siteConfig.brand.priceListLabel} · Cortes picados al momento
+              </p>
 
               <div className="flex items-center gap-[var(--space-xs)] border-t border-[var(--glass-dark-divider)] pt-[var(--space-xs)] text-[0.8125rem] sm:border-t-0 sm:border-l sm:pt-0 sm:pl-[var(--space-md)]">
                 <CreditCard
@@ -115,7 +123,7 @@ export function HeroSection({ bcv }: HeroSectionProps) {
                 </span>
               </div>
             </div>
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>
