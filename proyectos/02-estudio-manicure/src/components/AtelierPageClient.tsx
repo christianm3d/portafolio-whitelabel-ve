@@ -12,6 +12,13 @@ import { QuoteBuilderSection } from "@/components/QuoteBuilderSection";
 import { WebBotWidget } from "@/components/WebBotWidget";
 import { LenisSmoothScroll } from "@/components/motion/LenisSmoothScroll";
 import { siteConfig, type LookbookItem } from "@/config/site.config";
+import {
+  DEFAULT_PALETTE,
+  PALETTE_STORAGE_KEY,
+  getPaletteOption,
+  isAtelierPalette,
+  type AtelierPaletteId,
+} from "@/lib/palette";
 import type { BcvRateResult } from "@/lib/pricing";
 
 const FAVORITES_STORAGE_KEY = "atelier_nude_favorites_v1";
@@ -28,6 +35,33 @@ export function AtelierPageClient() {
   );
   const [drawerDesign, setDrawerDesign] = useState<LookbookItem | null>(null);
   const [botOpen, setBotOpen] = useState(false);
+  const [palette, setPalette] = useState<AtelierPaletteId>(DEFAULT_PALETTE);
+
+  const activePalette = getPaletteOption(palette);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(PALETTE_STORAGE_KEY);
+      if (isAtelierPalette(saved)) {
+        setPalette(saved);
+        document.documentElement.dataset.theme = saved;
+      } else {
+        document.documentElement.dataset.theme = DEFAULT_PALETTE;
+      }
+    } catch {
+      document.documentElement.dataset.theme = DEFAULT_PALETTE;
+    }
+  }, []);
+
+  const handleChangePalette = (next: AtelierPaletteId) => {
+    setPalette(next);
+    document.documentElement.dataset.theme = next;
+    try {
+      window.localStorage.setItem(PALETTE_STORAGE_KEY, next);
+    } catch {
+      // Ignore storage write issues
+    }
+  };
 
   // Hydrate favorites from localStorage and handle ?design=set-XX deep-links
   useEffect(() => {
@@ -107,18 +141,17 @@ export function AtelierPageClient() {
   return (
     <MotionConfig reducedMotion="user">
       <LenisSmoothScroll enabled paused={drawerDesign !== null} />
-      <div className="min-h-[100svh] pb-20 md:pb-0">
+      <div data-theme={palette} className="min-h-[100svh] pb-20 md:pb-0">
       <Toaster position="top-center" richColors />
 
-      <div className="hero-canvas">
-        <Navbar />
-        <HeroSection bcv={bcv} />
-      </div>
+      <Navbar palette={palette} onChangePalette={handleChangePalette} />
 
       <main>
+        <HeroSection bcv={bcv} />
         <LookbookSection
           bcv={bcv}
           favorites={favorites}
+          spotlightHex={activePalette.spotlightHex}
           onToggleFavorite={handleToggleFavorite}
           onSelectDesignForQuote={setSelectedDesign}
           activeDrawerDesign={drawerDesign}
