@@ -1,8 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown, Clock, ExternalLink, MapPin, Navigation, Phone } from "lucide-react";
 import { siteConfig } from "@/config/site.config";
+
+const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 
 export function LocationFaqSection() {
   const [openFaqId, setOpenFaqId] = useState<string>(siteConfig.faqs[0]?.id ?? "");
@@ -122,14 +125,22 @@ export function LocationFaqSection() {
                         aria-hidden="true"
                       />
                     </button>
-                    {isOpen && (
-                      <div
-                        id={`faq-panel-${faq.id}`}
-                        className="mt-[var(--space-xs)] max-w-[60ch] text-[0.9375rem] leading-relaxed text-[var(--ink-secondary)]"
-                      >
-                        {faq.answer}
-                      </div>
-                    )}
+                    <AnimatePresence initial={false}>
+                      {isOpen && (
+                        <motion.div
+                          id={`faq-panel-${faq.id}`}
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: "auto" }}
+                          exit={{ opacity: 0, height: 0 }}
+                          transition={{ duration: 0.2, ease: EASE_OUT }}
+                          className="overflow-hidden"
+                        >
+                          <p className="mt-[var(--space-xs)] max-w-[60ch] text-[0.9375rem] leading-relaxed text-[var(--ink-secondary)]">
+                            {faq.answer}
+                          </p>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
                   </div>
                 );
               })}

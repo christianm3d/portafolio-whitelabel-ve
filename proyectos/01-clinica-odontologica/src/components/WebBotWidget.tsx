@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -11,6 +12,8 @@ import {
   Send,
   X,
 } from "lucide-react";
+
+const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 import { siteConfig } from "@/config/site.config";
 import { getClinicOpenStatus } from "@/lib/availability";
 import { formatPriceSummary, type BcvRateResult } from "@/lib/pricing";
@@ -63,11 +66,18 @@ export function WebBotWidget({
 
   return (
     <div className="fixed right-[var(--space-md)] bottom-[5.25rem] z-50 md:right-[var(--space-lg)] md:bottom-[var(--space-lg)]">
-      {isOpen && (
-        <aside
-          aria-label="Asistente rápido de la clínica"
-          className="bot-panel mb-[var(--space-sm)] flex w-[min(calc(100vw-2rem),23rem)] flex-col overflow-hidden"
-        >
+      <AnimatePresence>
+        {isOpen && (
+          <motion.aside
+            key="clinic-bot-panel"
+            initial={{ opacity: 0, scale: 0.95, y: 8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: 6 }}
+            transition={{ duration: 0.18, ease: EASE_OUT }}
+            style={{ transformOrigin: "bottom right" }}
+            aria-label="Asistente rápido de la clínica"
+            className="bot-panel mb-[var(--space-sm)] flex w-[min(calc(100vw-2rem),23rem)] flex-col overflow-hidden"
+          >
           <div className="flex items-center justify-between gap-[var(--space-sm)] border-b border-[var(--border-hairline)] px-[var(--space-md)] py-[var(--space-sm)]">
             <div className="flex items-center gap-[var(--space-xs)] min-w-0">
               {view !== "menu" && (
@@ -281,8 +291,9 @@ export function WebBotWidget({
               </div>
             )}
           </div>
-        </aside>
-      )}
+          </motion.aside>
+        )}
+      </AnimatePresence>
 
       <button
         type="button"

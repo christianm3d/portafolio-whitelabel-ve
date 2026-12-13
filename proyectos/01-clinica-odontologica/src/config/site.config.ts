@@ -11,6 +11,8 @@ export interface DentalService {
   category: ServiceCategory;
   name: string;
   shortDesc: string;
+  includes: string[];
+  preparationNote: string;
   durationMin: number;
   priceUsd: number;
   isStartingPrice?: boolean;
@@ -180,8 +182,14 @@ export const siteConfig: ClinicSiteConfig = {
     {
       id: "evaluacion-diagnostico",
       category: "preventiva",
-      name: "Consulta y diagnóstico digital",
-      shortDesc: "Revisión integral, plan de tratamiento por escrito y presupuesto exacto.",
+      name: "Consulta y diagnóstico",
+      shortDesc: "Revisión clínica completa, plan de tratamiento escrito y presupuesto exacto.",
+      includes: [
+        "Examen periodontal y diagnóstico pieza por pieza",
+        "Odontograma clínico y fotografías intraorales de referencia",
+        "Plan de tratamiento priorizado con presupuesto en USD y Bs. BCV",
+      ],
+      preparationNote: "Trae radiografías panorámicas recientes si dispones de ellas.",
       durationMin: 30,
       priceUsd: 20,
       casheaEligible: false,
@@ -189,8 +197,14 @@ export const siteConfig: ClinicSiteConfig = {
     {
       id: "limpieza-ultrasonica",
       category: "preventiva",
-      name: "Limpieza ultrasónica y pulido",
-      shortDesc: "Eliminación de sarro sin sensibilidad, profilaxis y aplicación de flúor.",
+      name: "Limpieza ultrasónica",
+      shortDesc: "Retiro de sarro sin sensibilidad, profilaxis completa y aplicación de flúor.",
+      includes: [
+        "Tartrectomía ultrasónica suave para eliminar cálculo supragingival",
+        "Pulido dental con pasta profiláctica para remover manchas superficiales",
+        "Topicación con flúor remineralizante y guía de higiene en casa",
+      ],
+      preparationNote: "Recomendada cada 6 meses; sin tiempo de recuperación posterior.",
       durationMin: 45,
       priceUsd: 35,
       popular: true,
@@ -199,8 +213,14 @@ export const siteConfig: ClinicSiteConfig = {
     {
       id: "resina-estetica",
       category: "estetica",
-      name: "Restauración con resina estética",
-      shortDesc: "Reparación de caries o fracturas con resina de alta mimicidad.",
+      name: "Resina estética",
+      shortDesc: "Restauración de caries o fracturas con resina natural de alta durabilidad.",
+      includes: [
+        "Aislamiento clínico y remoción conservadora de caries o filtración",
+        "Estratificación con resina fotocurada igualada al tono de tu esmalte",
+        "Ajuste oclusal preciso y pulido de alto brillo natural",
+      ],
+      preparationNote: "Tarifa base por superficie; el monto exacto se confirma en valoración.",
       durationMin: 45,
       priceUsd: 40,
       isStartingPrice: true,
@@ -209,8 +229,14 @@ export const siteConfig: ClinicSiteConfig = {
     {
       id: "blanqueamiento-led",
       category: "estetica",
-      name: "Blanqueamiento dental LED",
-      shortDesc: "Aclara varios tonos en una sesión con gel desensibilizante incluido.",
+      name: "Blanqueamiento LED",
+      shortDesc: "Aclara varios tonos en una sola sesión con gel desensibilizante incluido.",
+      includes: [
+        "Protección gingival completa antes de activar el agente aclarador",
+        "Tres ciclos clínicos de fotoactivación LED en consultorio",
+        "Aplicación de gel desensibilizante y pautas de dieta blanca (48 h)",
+      ],
+      preparationNote: "Requiere limpieza ultrasónica reciente para lograr un tono uniforme.",
       durationMin: 60,
       priceUsd: 120,
       clinicInstallments: { enabled: true, initialPercent: 50, count: 2 },
@@ -219,8 +245,14 @@ export const siteConfig: ClinicSiteConfig = {
     {
       id: "ortodoncia-inicial",
       category: "ortodoncia",
-      name: "Instalación de ortodoncia (inicial)",
-      shortDesc: "Brackets metálicos o cerámicos con estudio de caso. Controles mensuales aparte.",
+      name: "Ortodoncia inicial",
+      shortDesc: "Instalación de brackets con estudio del caso y controles mensuales aparte.",
+      includes: [
+        "Cementado inicial de brackets metálicos o cerámicos en arcada",
+        "Selección de arco inicial y planificación secuencial de movimientos",
+        "Kit básico de cera ortodóntica y cronograma de controles mensuales",
+      ],
+      preparationNote: "Evaluación previa obligatoria; controles mensuales se cotizan aparte.",
       durationMin: 60,
       priceUsd: 80,
       isStartingPrice: true,
@@ -230,8 +262,14 @@ export const siteConfig: ClinicSiteConfig = {
     {
       id: "urgencia-dolor",
       category: "urgencias",
-      name: "Atención de urgencia y alivio de dolor",
+      name: "Urgencia y alivio",
       shortDesc: "Evaluación prioritaria el mismo día por dolor agudo, inflamación o fractura.",
+      includes: [
+        "Diagnóstico enfocado en la pieza afectada y control inmediato del dolor",
+        "Estabilización temporal o drenaje según criterio odontológico",
+        "Indicación farmacológica precisa y plan de resolución definitiva",
+      ],
+      preparationNote: "Atención prioritaria el mismo día previa confirmación por WhatsApp.",
       durationMin: 30,
       priceUsd: 30,
       casheaEligible: false,

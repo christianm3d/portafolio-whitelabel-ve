@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import { motion } from "motion/react";
 import { Calendar, Clock, CreditCard, PhoneCall, ShieldCheck } from "lucide-react";
 import { siteConfig } from "@/config/site.config";
 import { getClinicOpenStatus, type NextAvailableSlot } from "@/lib/availability";
@@ -14,6 +15,8 @@ interface HeroSectionProps {
   initialNextSlotLabel: string;
   bcv: BcvRateResult;
 }
+
+const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 
 export function HeroSection({
   initialOpenLabel,
@@ -53,7 +56,12 @@ export function HeroSection({
     >
       <div className="aura-container">
         <div className="grid grid-cols-1 items-center gap-[var(--space-xl)] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-[var(--space-2xl)]">
-          <div className="flex min-w-0 flex-col items-start gap-[var(--space-lg)]">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, ease: EASE_OUT }}
+            className="flex min-w-0 flex-col items-start gap-[var(--space-lg)]"
+          >
             <div className="flex flex-col gap-[var(--space-md)]">
               <h1 className="hero-heading">{siteConfig.brand.heroHeadline}</h1>
               <p className="hero-lead">{siteConfig.brand.heroSubheadline}</p>
@@ -111,9 +119,14 @@ export function HeroSection({
                 </div>
               </dl>
             </div>
-          </div>
+          </motion.div>
 
-          <div className="relative flex w-full flex-col gap-[var(--space-sm)]">
+          <motion.div
+            initial={{ opacity: 0, y: 14, scale: 0.985 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.44, delay: 0.06, ease: EASE_OUT }}
+            className="relative flex w-full flex-col gap-[var(--space-sm)]"
+          >
             <figure className="stage-frame relative aspect-[4/3] w-full lg:aspect-auto lg:h-[min(68dvh,560px)]">
               <Image
                 src={siteConfig.brand.heroImage}
@@ -150,7 +163,7 @@ export function HeroSection({
                 </span>
               </div>
             </div>
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>

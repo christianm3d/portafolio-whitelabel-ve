@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState, type MouseEvent } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { AnimatePresence, motion } from "motion/react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -18,6 +19,7 @@ import {
   UserCheck,
 } from "lucide-react";
 import Link from "next/link";
+import { GlassTiltCard } from "@/components/motion/GlassTiltCard";
 import { siteConfig } from "@/config/site.config";
 import {
   addDaysToDateKey,
@@ -94,7 +96,6 @@ export function BookingSection({
   const [selectedTime, setSelectedTime] = useState<string>("");
   const [confirmedBooking, setConfirmedBooking] = useState<BookingRecord | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 30 });
 
   const selectedService =
     siteConfig.services.find((s) => s.id === selectedServiceId) ?? siteConfig.services[0]!;
@@ -229,20 +230,6 @@ export function BookingSection({
     link.remove();
     URL.revokeObjectURL(url);
   };
-
-  const handlePassMove = (event: MouseEvent<HTMLDivElement>) => {
-    const rect = event.currentTarget.getBoundingClientRect();
-    const px = (event.clientX - rect.left) / rect.width;
-    const py = (event.clientY - rect.top) / rect.height;
-    setTilt({
-      rx: (0.5 - py) * 7,
-      ry: (px - 0.5) * 7,
-      gx: Math.round(px * 100),
-      gy: Math.round(py * 100),
-    });
-  };
-
-  const resetPassTilt = () => setTilt({ rx: 0, ry: 0, gx: 50, gy: 30 });
 
   const handleResetBooking = () => {
     setConfirmedBooking(null);
@@ -383,45 +370,63 @@ export function BookingSection({
                             isCurrent ? "step-tab--active" : isCompleted ? "step-tab--done" : ""
                           }`}
                         >
-                          <span className="tabular-nums font-semibold">{item.num}.</span>
-                          <span className="truncate">{item.label}</span>
+                          {isCurrent && (
+                            <motion.span
+                              layoutId="clinic-booking-step-pill"
+                              transition={{ type: "spring", duration: 0.34, bounce: 0.14 }}
+                              aria-hidden="true"
+                              className="absolute inset-0 rounded-[var(--radius-inner)] bg-[var(--brand-primary-tint)]"
+                            />
+                          )}
+                          <span className="relative z-10 tabular-nums font-semibold">
+                            {item.num}.
+                          </span>
+                          <span className="relative z-10 truncate">{item.label}</span>
                         </button>
                       </li>
                     );
                   })}
                 </ol>
 
-                {step === 1 && (
-                  <div className="flex flex-col gap-[var(--space-lg)]">
-                    <fieldset className="flex flex-col gap-[var(--space-sm)]">
-                      <legend className="text-[0.9375rem] font-semibold text-[var(--ink-primary)]">
-                        Elige el tratamiento
-                      </legend>
-                      <div className="grid grid-cols-1 gap-[var(--space-xs)] sm:grid-cols-2">
-                        {siteConfig.services.map((service) => {
-                          const active = service.id === selectedService.id;
-                          return (
-                            <button
-                              key={service.id}
-                              type="button"
-                              onClick={() => onSelectService(service.id)}
-                              aria-pressed={active}
-                              className={`choice-row text-left ${active ? "choice-row--active" : ""}`}
-                            >
-                              <span className="font-medium text-[var(--ink-primary)]">
-                                {service.name}
-                              </span>
-                              <span className="tabular-nums text-[0.8125rem] text-[var(--ink-secondary)]">
-                                {formatUsd(service.priceUsd, {
-                                  isStartingPrice: service.isStartingPrice,
-                                })}{" "}
-                                ({service.durationMin} min)
-                              </span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </fieldset>
+                <AnimatePresence mode="wait" initial={false}>
+                  {step === 1 && (
+                    <motion.div
+                      key="booking-step-1"
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+                      className="flex flex-col gap-[var(--space-lg)]"
+                    >
+                      <fieldset className="flex flex-col gap-[var(--space-sm)]">
+                        <legend className="text-[0.9375rem] font-semibold text-[var(--ink-primary)]">
+                          Elige el tratamiento
+                        </legend>
+                        <div className="grid grid-cols-1 gap-[var(--space-xs)] sm:grid-cols-2">
+                          {siteConfig.services.map((service) => {
+                            const active = service.id === selectedService.id;
+                            return (
+                              <button
+                                key={service.id}
+                                type="button"
+                                onClick={() => onSelectService(service.id)}
+                                aria-pressed={active}
+                                className={`choice-row text-left ${active ? "choice-row--active" : ""}`}
+                              >
+                                <span className="truncate font-medium text-[var(--ink-primary)]">
+                                  {service.name}
+                                </span>
+                                <span className="tabular-nums text-[0.8125rem] text-[var(--ink-secondary)]">
+                                  {formatUsd(service.priceUsd, {
+                                    isStartingPrice: service.isStartingPrice,
+                                  })}{" "}
+                                  ({service.durationMin} min)
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </fieldset>
 
                     <fieldset className="flex flex-col gap-[var(--space-sm)]">
                       <legend className="text-[0.9375rem] font-semibold text-[var(--ink-primary)]">
@@ -463,21 +468,28 @@ export function BookingSection({
                       </div>
                     </fieldset>
 
-                    <div className="flex justify-end">
-                      <button
-                        type="button"
-                        onClick={() => setStep(2)}
-                        className="btn-primary"
-                      >
-                        <Calendar className="h-4 w-4 shrink-0" aria-hidden="true" />
-                        <span>Elegir fecha y hora</span>
-                      </button>
-                    </div>
-                  </div>
-                )}
+                      <div className="flex justify-end">
+                        <button
+                          type="button"
+                          onClick={() => setStep(2)}
+                          className="btn-primary"
+                        >
+                          <Calendar className="h-4 w-4 shrink-0" aria-hidden="true" />
+                          <span>Elegir fecha y hora</span>
+                        </button>
+                      </div>
+                    </motion.div>
+                  )}
 
-                {step === 2 && (
-                  <div className="flex flex-col gap-[var(--space-lg)]">
+                  {step === 2 && (
+                    <motion.div
+                      key="booking-step-2"
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+                      className="flex flex-col gap-[var(--space-lg)]"
+                    >
                     <fieldset className="flex flex-col gap-[var(--space-sm)]">
                       <legend className="text-[0.9375rem] font-semibold text-[var(--ink-primary)]">
                         Selecciona el día
@@ -550,11 +562,18 @@ export function BookingSection({
                         <span>Continuar a tus datos</span>
                       </button>
                     </div>
-                  </div>
-                )}
+                    </motion.div>
+                  )}
 
-                {step === 3 && (
-                  <div className="flex flex-col gap-[var(--space-md)]">
+                  {step === 3 && (
+                    <motion.div
+                      key="booking-step-3"
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+                      className="flex flex-col gap-[var(--space-md)]"
+                    >
                     <div className="grid grid-cols-1 gap-[var(--space-md)] sm:grid-cols-2">
                       <div className="flex flex-col gap-1.5">
                         <label
@@ -660,29 +679,18 @@ export function BookingSection({
                         <span>{isSubmitting ? "Reservando..." : "Generar pase de cita"}</span>
                       </button>
                     </div>
-                  </div>
-                )}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </form>
             )}
           </div>
 
-          {/* Right column: Live Dusk Summary OR Micro-3D CSS Digital Appointment Pass */}
-          <div className="pass-perspective">
-            <div
-              onMouseMove={confirmedBooking ? handlePassMove : undefined}
-              onMouseLeave={confirmedBooking ? resetPassTilt : undefined}
-              style={
-                confirmedBooking
-                  ? {
-                      transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
-                      backgroundImage: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, var(--pass-sheen), transparent 60%)`,
-                    }
-                  : undefined
-              }
-              className={`panel-dark flex flex-col gap-[var(--space-lg)] p-[var(--space-lg)] md:p-[var(--space-xl)] ${
-                confirmedBooking ? "pass-3d" : ""
-              }`}
-            >
+          {/* Right column: Live Dusk Summary OR Micro-3D Digital Appointment Pass with Diagonal Crystal Sheen */}
+          <GlassTiltCard
+            active
+            className="panel-dark flex flex-col gap-[var(--space-lg)] p-[var(--space-lg)] md:p-[var(--space-xl)]"
+          >
               <div className="flex items-start justify-between gap-[var(--space-sm)]">
                 <div>
                   <p className="text-[0.8125rem] text-[var(--ink-on-dark-muted)]">
@@ -774,8 +782,7 @@ export function BookingSection({
                 <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>Zona horaria activa: Caracas (UTC-4)</span>
               </div>
-            </div>
-          </div>
+          </GlassTiltCard>
         </div>
       </div>
     </section>
