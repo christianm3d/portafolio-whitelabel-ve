@@ -1,7 +1,7 @@
 {
   "version": 1,
   "historyId": "7bd6a734-0282-4696-9f61-5740d5ee4241",
-  "currentRevision": "a3845129-4282-4314-8cac-6e55bfdc6334",
+  "currentRevision": "c128cd71-961d-4eba-9084-93899469b4ce",
   "pendingChanges": false,
   "files": {
     "AGENTS.md": {
@@ -29,12 +29,12 @@
       "content": "C:\\Users\\medin\\.cache\\hyperframes\\history\\7bd6a734-0282-4696-9f61-5740d5ee4241\\blobs\\2c\\2c6ec2acb7eb2629741fb9d60926a0cdbc4a5d6600337ff58ffb63d48d9e3a09"
     },
     "assets/p2-mobile.png": {
-      "hash": "cd7eaeb04f27ea6b8072e34a7902422056fc6d493600ff41f287d90008fdc207",
-      "content": "C:\\Users\\medin\\.cache\\hyperframes\\history\\7bd6a734-0282-4696-9f61-5740d5ee4241\\blobs\\cd\\cd7eaeb04f27ea6b8072e34a7902422056fc6d493600ff41f287d90008fdc207"
+      "hash": "f8872d370f33e0585f5ee642cd47470e3a2e226d3c557bcefcc27bcbac39a4f0",
+      "content": "C:\\Users\\medin\\.cache\\hyperframes\\history\\7bd6a734-0282-4696-9f61-5740d5ee4241\\blobs\\f8\\f8872d370f33e0585f5ee642cd47470e3a2e226d3c557bcefcc27bcbac39a4f0"
     },
     "assets/p2-quote.png": {
-      "hash": "bb7b983af4d8a60f83412acf5ee7013229f1490893ee9f3428e2ed06bf82f060",
-      "content": "C:\\Users\\medin\\.cache\\hyperframes\\history\\7bd6a734-0282-4696-9f61-5740d5ee4241\\blobs\\bb\\bb7b983af4d8a60f83412acf5ee7013229f1490893ee9f3428e2ed06bf82f060"
+      "hash": "f8d8b96f3922d2716ce5de80433472524f4cfabc96b0a89d7f9fbaff1ad9c325",
+      "content": "C:\\Users\\medin\\.cache\\hyperframes\\history\\7bd6a734-0282-4696-9f61-5740d5ee4241\\blobs\\f8\\f8d8b96f3922d2716ce5de80433472524f4cfabc96b0a89d7f9fbaff1ad9c325"
     },
     "assets/p3-despacho.png": {
       "hash": "3c895120c7406d8fca2428216944ffdf4fd87f61247b5eef4173b11eb406c3c1",
@@ -69,12 +69,12 @@
       "content": "C:\\Users\\medin\\.cache\\hyperframes\\history\\7bd6a734-0282-4696-9f61-5740d5ee4241\\blobs\\50\\5010d1aeff6315c65212ea20eb904e4657985102596000b3c2d18ae0953af17d"
     },
     "assets/p2-hero.png": {
-      "hash": "61d5ee66457ebe76e40980dbeb709fd889e47edab2773683ea856b75cefe6044",
-      "content": "C:\\Users\\medin\\.cache\\hyperframes\\history\\7bd6a734-0282-4696-9f61-5740d5ee4241\\blobs\\61\\61d5ee66457ebe76e40980dbeb709fd889e47edab2773683ea856b75cefe6044"
+      "hash": "28d53186f6b46b4f10bb4916220e4ab30813d1f186a6b9f567450ce5a1f258d4",
+      "content": "C:\\Users\\medin\\.cache\\hyperframes\\history\\7bd6a734-0282-4696-9f61-5740d5ee4241\\blobs\\28\\28d53186f6b46b4f10bb4916220e4ab30813d1f186a6b9f567450ce5a1f258d4"
     },
     "assets/p2-lookbook.png": {
-      "hash": "4dcf6ea7f2a0482fdcac279b02cac1d82d2fbfcfe4e976f67b22a8a4c79fc4e6",
-      "content": "C:\\Users\\medin\\.cache\\hyperframes\\history\\7bd6a734-0282-4696-9f61-5740d5ee4241\\blobs\\4d\\4dcf6ea7f2a0482fdcac279b02cac1d82d2fbfcfe4e976f67b22a8a4c79fc4e6"
+      "hash": "6f40899701fa0f0084bd6b62c5a612830fab2e0de5de131b9f7af6ed7641cd13",
+      "content": "C:\\Users\\medin\\.cache\\hyperframes\\history\\7bd6a734-0282-4696-9f61-5740d5ee4241\\blobs\\6f\\6f40899701fa0f0084bd6b62c5a612830fab2e0de5de131b9f7af6ed7641cd13"
     },
     "assets/p3-hero.png": {
       "hash": "7db57137e5dd90f7ad63f98ec55d4a882a6aa8e8f33f8538ec2f4a03a38bfbdf",
@@ -148,6 +148,33 @@
           "after": "C:\\Users\\medin\\.cache\\hyperframes\\history\\7bd6a734-0282-4696-9f61-5740d5ee4241\\blobs\\96\\96fa4b3199913fa1cfe62896783d6a6e5e38c4a8956d756ec19135ad28a64773"
         }
       }
+    },
+    "c128cd71-961d-4eba-9084-93899469b4ce": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1797209137721,
+      "endedAt": 1797209137766,
+      "files": {
+        "assets/p2-hero.png": {
+          "before": "C:\\Users\\medin\\.cache\\hyperframes\\history\\7bd6a734-0282-4696-9f61-5740d5ee4241\\blobs\\61\\61d5ee66457ebe76e40980dbeb709fd889e47edab2773683ea856b75cefe6044",
+          "after": "C:\\Users\\medin\\.cache\\hyperframes\\history\\7bd6a734-0282-4696-9f61-5740d5ee4241\\blobs\\28\\28d53186f6b46b4f10bb4916220e4ab30813d1f186a6b9f567450ce5a1f258d4"
+        },
+        "assets/p2-lookbook.png": {
+          "before": "C:\\Users\\medin\\.cache\\hyperframes\\history\\7bd6a734-0282-4696-9f61-5740d5ee4241\\blobs\\4d\\4dcf6ea7f2a0482fdcac279b02cac1d82d2fbfcfe4e976f67b22a8a4c79fc4e6",
+          "after": "C:\\Users\\medin\\.cache\\hyperframes\\history\\7bd6a734-0282-4696-9f61-5740d5ee4241\\blobs\\6f\\6f40899701fa0f0084bd6b62c5a612830fab2e0de5de131b9f7af6ed7641cd13"
+        },
+        "assets/p2-mobile.png": {
+          "before": "C:\\Users\\medin\\.cache\\hyperframes\\history\\7bd6a734-0282-4696-9f61-5740d5ee4241\\blobs\\cd\\cd7eaeb04f27ea6b8072e34a7902422056fc6d493600ff41f287d90008fdc207",
+          "after": "C:\\Users\\medin\\.cache\\hyperframes\\history\\7bd6a734-0282-4696-9f61-5740d5ee4241\\blobs\\f8\\f8872d370f33e0585f5ee642cd47470e3a2e226d3c557bcefcc27bcbac39a4f0"
+        },
+        "assets/p2-quote.png": {
+          "before": "C:\\Users\\medin\\.cache\\hyperframes\\history\\7bd6a734-0282-4696-9f61-5740d5ee4241\\blobs\\bb\\bb7b983af4d8a60f83412acf5ee7013229f1490893ee9f3428e2ed06bf82f060",
+          "after": "C:\\Users\\medin\\.cache\\hyperframes\\history\\7bd6a734-0282-4696-9f61-5740d5ee4241\\blobs\\f8\\f8d8b96f3922d2716ce5de80433472524f4cfabc96b0a89d7f9fbaff1ad9c325"
+        }
+      }
     }
   },
   "checks": {
@@ -162,13 +189,14 @@
   },
   "renders": {
     "latest": {
-      "id": "bde287a9-c690-452b-bf0b-76038a178c7a",
-      "completedAt": 1797192872082,
-      "output": "c:\\Users\\medin\\Documents\\Proyectos\\Porfolio\\proyectos\\00-portafolio-hub\\public\\videos\\clip-manicure.mp4",
+      "id": "5c402521-1246-4198-bb61-fa5755e75bc9",
+      "completedAt": 1797209155611,
+      "output": "C:\\Users\\medin\\Documents\\Proyectos\\Porfolio\\proyectos\\00-portafolio-hub\\public\\videos\\clip-manicure.mp4",
       "status": "completed",
-      "revision": "a3845129-4282-4314-8cac-6e55bfdc6334"
+      "revision": "c128cd71-961d-4eba-9084-93899469b4ce"
     },
     "retainedRevisions": [
+      "c128cd71-961d-4eba-9084-93899469b4ce",
       "a3845129-4282-4314-8cac-6e55bfdc6334"
     ]
   },
