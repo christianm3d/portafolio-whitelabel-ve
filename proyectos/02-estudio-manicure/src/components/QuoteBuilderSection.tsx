@@ -15,7 +15,7 @@ import {
   Plus,
   RotateCcw,
 } from "lucide-react";
-import { FreeformBackdrop } from "@/components/FreeformBackdrop";
+import { NailShapeIcon } from "@/components/NailShapeIcon";
 import { GlassTiltCard } from "@/components/motion/GlassTiltCard";
 import {
   siteConfig,
@@ -23,7 +23,6 @@ import {
   type NailLength,
   type NailShape,
 } from "@/config/site.config";
-import type { AtelierBgMode } from "@/lib/palette";
 import { calculateQuoteDurationMin, formatDurationEs } from "@/lib/duration";
 import {
   BCV_UNAVAILABLE_LABEL,
@@ -70,14 +69,12 @@ interface QuoteBuilderSectionProps {
   selectedDesign: LookbookItem | null;
   onSelectDesign: (design: LookbookItem | null) => void;
   bcv: BcvRateResult;
-  bgMode: AtelierBgMode;
 }
 
 export function QuoteBuilderSection({
   selectedDesign,
   onSelectDesign,
   bcv,
-  bgMode,
 }: QuoteBuilderSectionProps) {
   const [baseServiceId, setBaseServiceId] = useState<string>(siteConfig.baseServices[1]!.id);
   const [selectedLength, setSelectedLength] = useState<NailLength>(
@@ -238,10 +235,9 @@ export function QuoteBuilderSection({
   return (
     <section
       id="cotizar"
-      className="band-cream relative overflow-x-clip py-[var(--space-3xl)] md:py-[var(--space-section)]"
+      className="band-cream py-[var(--space-3xl)] md:py-[var(--space-section)]"
     >
-      <FreeformBackdrop variant="cream" enabled={bgMode === "freeform"} />
-      <div className="atelier-container relative z-10">
+      <div className="atelier-container">
         <div className="flex max-w-[48ch] flex-col gap-[var(--space-sm)]">
           <h2 className="section-heading text-[var(--color-ink)]">
             <span className="mr-3 tabular-nums text-[var(--color-accent)]">02</span>
@@ -327,7 +323,6 @@ export function QuoteBuilderSection({
                   {(["S", "M", "L"] as NailLength[]).map((len) => {
                     const active = selectedLength === len;
                     const delta = calculateLengthDeltaUsd(len, includedLength, siteConfig);
-                    const visualHeight = len === "S" ? "h-5" : len === "M" ? "h-7" : "h-9";
                     return (
                       <button
                         key={len}
@@ -338,9 +333,11 @@ export function QuoteBuilderSection({
                           active ? "choice-row--active" : ""
                         }`}
                       >
-                        <span
-                          aria-hidden="true"
-                          className={`mb-1 w-3.5 rounded-t-full border border-[var(--color-ink-2)] bg-[var(--color-paper-2)] ${visualHeight}`}
+                        <NailShapeIcon
+                          shape={selectedShape}
+                          length={len}
+                          active={active}
+                          className="mb-1 h-12 w-9"
                         />
                         <span className="font-semibold text-[var(--color-ink)]">{len}</span>
                         <span className="tabular-nums text-[0.75rem] text-[var(--color-ink-2)]">
@@ -356,7 +353,7 @@ export function QuoteBuilderSection({
                 <legend className="text-[0.9375rem] font-semibold text-[var(--color-ink)]">
                   Forma de punta
                 </legend>
-                <div className="flex flex-col gap-[var(--space-xs)]">
+                <div className="grid grid-cols-2 gap-[var(--space-xs)]">
                   {siteConfig.shapes.map((shape) => {
                     const active = selectedShape === shape.id;
                     return (
@@ -365,13 +362,18 @@ export function QuoteBuilderSection({
                         type="button"
                         onClick={() => setSelectedShape(shape.id)}
                         aria-pressed={active}
-                        className={`choice-row flex-row items-center justify-between py-2.5 text-left ${
+                        className={`choice-row flex-row items-center gap-2.5 px-3 py-2 text-left ${
                           active ? "choice-row--active" : ""
                         }`}
                       >
-                        <span className="font-medium text-[var(--color-ink)]">{shape.label}</span>
-                        <span className="text-[0.75rem] text-[var(--color-ink-2)]">
-                          {shape.hint}
+                        <NailShapeIcon
+                          shape={shape.id}
+                          length="M"
+                          active={active}
+                          className="h-10 w-7 shrink-0"
+                        />
+                        <span className="truncate font-medium text-[var(--color-ink)]">
+                          {shape.label}
                         </span>
                       </button>
                     );

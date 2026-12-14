@@ -1,5 +1,4 @@
 export type AtelierPaletteId = "espresso" | "rosa-antigua" | "salvia";
-export type AtelierBgMode = "freeform" | "solid";
 
 export interface AtelierPaletteOption {
   id: AtelierPaletteId;
@@ -38,15 +37,8 @@ export const ATELIER_PALETTES: readonly AtelierPaletteOption[] = [
 export const DEFAULT_PALETTE: AtelierPaletteId = "rosa-antigua";
 export const PALETTE_STORAGE_KEY = "atelier-nude-palette-v3";
 
-export const DEFAULT_BG_MODE: AtelierBgMode = "freeform";
-export const BG_MODE_STORAGE_KEY = "atelier-nude-bg-mode-v1";
-
 export function isAtelierPalette(value: string | null): value is AtelierPaletteId {
   return value === "espresso" || value === "rosa-antigua" || value === "salvia";
-}
-
-export function isAtelierBgMode(value: string | null): value is AtelierBgMode {
-  return value === "freeform" || value === "solid";
 }
 
 export function getPaletteOption(id: AtelierPaletteId): AtelierPaletteOption {

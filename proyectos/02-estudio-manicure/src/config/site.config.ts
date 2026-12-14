@@ -7,7 +7,7 @@ export type NailTechnique =
 
 export type NailStyle = "clean" | "french" | "chrome" | "nail-art";
 export type NailLength = "S" | "M" | "L";
-export type NailShape = "almendrada" | "cuadrada" | "coffin";
+export type NailShape = "cuadrada" | "ovalada" | "almendrada" | "stiletto";
 
 export interface LookbookItem {
   id: string;
@@ -156,9 +156,10 @@ export const siteConfig: ManicureSiteConfig = {
     },
   },
   shapes: [
+    { id: "cuadrada", label: "Cuadrada", hint: "Bordes rectos clásicos" },
+    { id: "ovalada", label: "Ovalada", hint: "Punta suave redondeada" },
     { id: "almendrada", label: "Almendrada", hint: "Estilizada y natural" },
-    { id: "cuadrada", label: "Cuadrada", hint: "Clásica de bordes definidos" },
-    { id: "coffin", label: "Coffin", hint: "Punta recta estilizada" },
+    { id: "stiletto", label: "Stiletto", hint: "Punta fina y alargada" },
   ],
   lengthSurcharges: {
     S: { label: "Corto (S)", shortLabel: "S", extraUsd: 0, extraMin: 0 },
