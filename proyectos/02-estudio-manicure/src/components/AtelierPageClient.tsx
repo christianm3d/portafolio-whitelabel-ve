@@ -13,10 +13,14 @@ import { WebBotWidget } from "@/components/WebBotWidget";
 import { LenisSmoothScroll } from "@/components/motion/LenisSmoothScroll";
 import { siteConfig, type LookbookItem } from "@/config/site.config";
 import {
+  BG_MODE_STORAGE_KEY,
+  DEFAULT_BG_MODE,
   DEFAULT_PALETTE,
   PALETTE_STORAGE_KEY,
   getPaletteOption,
+  isAtelierBgMode,
   isAtelierPalette,
+  type AtelierBgMode,
   type AtelierPaletteId,
 } from "@/lib/palette";
 import type { BcvRateResult } from "@/lib/pricing";
@@ -36,6 +40,7 @@ export function AtelierPageClient() {
   const [drawerDesign, setDrawerDesign] = useState<LookbookItem | null>(null);
   const [botOpen, setBotOpen] = useState(false);
   const [palette, setPalette] = useState<AtelierPaletteId>(DEFAULT_PALETTE);
+  const [bgMode, setBgMode] = useState<AtelierBgMode>(DEFAULT_BG_MODE);
 
   const activePalette = getPaletteOption(palette);
 
@@ -48,6 +53,11 @@ export function AtelierPageClient() {
       } else {
         document.documentElement.dataset.theme = DEFAULT_PALETTE;
       }
+
+      const savedBg = window.localStorage.getItem(BG_MODE_STORAGE_KEY);
+      if (isAtelierBgMode(savedBg)) {
+        setBgMode(savedBg);
+      }
     } catch {
       document.documentElement.dataset.theme = DEFAULT_PALETTE;
     }
@@ -58,6 +68,15 @@ export function AtelierPageClient() {
     document.documentElement.dataset.theme = next;
     try {
       window.localStorage.setItem(PALETTE_STORAGE_KEY, next);
+    } catch {
+      // Ignore storage write issues
+    }
+  };
+
+  const handleChangeBgMode = (next: AtelierBgMode) => {
+    setBgMode(next);
+    try {
+      window.localStorage.setItem(BG_MODE_STORAGE_KEY, next);
     } catch {
       // Ignore storage write issues
     }
@@ -144,14 +163,20 @@ export function AtelierPageClient() {
       <div data-theme={palette} className="min-h-[100svh] pb-20 md:pb-0">
       <Toaster position="top-center" richColors />
 
-      <Navbar palette={palette} onChangePalette={handleChangePalette} />
+      <Navbar
+        palette={palette}
+        onChangePalette={handleChangePalette}
+        bgMode={bgMode}
+        onChangeBgMode={handleChangeBgMode}
+      />
 
       <main>
-        <HeroSection bcv={bcv} />
+        <HeroSection bcv={bcv} bgMode={bgMode} />
         <LookbookSection
           bcv={bcv}
           favorites={favorites}
           spotlightHex={activePalette.spotlightHex}
+          bgMode={bgMode}
           onToggleFavorite={handleToggleFavorite}
           onSelectDesignForQuote={setSelectedDesign}
           activeDrawerDesign={drawerDesign}
@@ -161,6 +186,7 @@ export function AtelierPageClient() {
           selectedDesign={selectedDesign}
           onSelectDesign={setSelectedDesign}
           bcv={bcv}
+          bgMode={bgMode}
         />
         <PoliciesLocationSection />
       </main>

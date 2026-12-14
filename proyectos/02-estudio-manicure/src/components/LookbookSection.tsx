@@ -5,6 +5,7 @@ import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
 import { Drawer } from "vaul";
 import { ChevronRight, Clock, Heart, MessageCircle, Palette, Plus, X } from "lucide-react";
+import { FreeformBackdrop } from "@/components/FreeformBackdrop";
 import { SpotlightSurface } from "@/components/motion/SpotlightSurface";
 import {
   siteConfig,
@@ -12,6 +13,7 @@ import {
   type NailStyle,
   type NailTechnique,
 } from "@/config/site.config";
+import type { AtelierBgMode } from "@/lib/palette";
 import { formatDurationEs } from "@/lib/duration";
 import {
   BCV_UNAVAILABLE_LABEL,
@@ -49,6 +51,7 @@ interface LookbookSectionProps {
   bcv: BcvRateResult;
   favorites: string[];
   spotlightHex: string;
+  bgMode: AtelierBgMode;
   onToggleFavorite: (designId: string) => void;
   onSelectDesignForQuote: (design: LookbookItem) => void;
   activeDrawerDesign: LookbookItem | null;
@@ -59,6 +62,7 @@ export function LookbookSection({
   bcv,
   favorites,
   spotlightHex,
+  bgMode,
   onToggleFavorite,
   onSelectDesignForQuote,
   activeDrawerDesign,
@@ -141,9 +145,10 @@ export function LookbookSection({
   return (
     <section
       id="catalogo"
-      className="band-espresso-2 py-[var(--space-3xl)] md:py-[var(--space-section)]"
+      className="band-espresso-2 relative overflow-hidden py-[var(--space-3xl)] md:py-[var(--space-section)]"
     >
-      <div className="atelier-container">
+      <FreeformBackdrop variant="lookbook" enabled={bgMode === "freeform"} />
+      <div className="atelier-container relative z-10">
         {/* Editorial numbered header + N99° inspo dock */}
         <div className="flex flex-col gap-[var(--space-lg)] lg:flex-row lg:items-end lg:justify-between">
           <div className="flex max-w-[48ch] flex-col gap-[var(--space-sm)]">

@@ -15,6 +15,7 @@ import {
   Plus,
   RotateCcw,
 } from "lucide-react";
+import { FreeformBackdrop } from "@/components/FreeformBackdrop";
 import { GlassTiltCard } from "@/components/motion/GlassTiltCard";
 import {
   siteConfig,
@@ -22,6 +23,7 @@ import {
   type NailLength,
   type NailShape,
 } from "@/config/site.config";
+import type { AtelierBgMode } from "@/lib/palette";
 import { calculateQuoteDurationMin, formatDurationEs } from "@/lib/duration";
 import {
   BCV_UNAVAILABLE_LABEL,
@@ -68,12 +70,14 @@ interface QuoteBuilderSectionProps {
   selectedDesign: LookbookItem | null;
   onSelectDesign: (design: LookbookItem | null) => void;
   bcv: BcvRateResult;
+  bgMode: AtelierBgMode;
 }
 
 export function QuoteBuilderSection({
   selectedDesign,
   onSelectDesign,
   bcv,
+  bgMode,
 }: QuoteBuilderSectionProps) {
   const [baseServiceId, setBaseServiceId] = useState<string>(siteConfig.baseServices[1]!.id);
   const [selectedLength, setSelectedLength] = useState<NailLength>(
@@ -234,9 +238,10 @@ export function QuoteBuilderSection({
   return (
     <section
       id="cotizar"
-      className="band-cream py-[var(--space-3xl)] md:py-[var(--space-section)]"
+      className="band-cream relative overflow-x-clip py-[var(--space-3xl)] md:py-[var(--space-section)]"
     >
-      <div className="atelier-container">
+      <FreeformBackdrop variant="cream" enabled={bgMode === "freeform"} />
+      <div className="atelier-container relative z-10">
         <div className="flex max-w-[48ch] flex-col gap-[var(--space-sm)]">
           <h2 className="section-heading text-[var(--color-ink)]">
             <span className="mr-3 tabular-nums text-[var(--color-accent)]">02</span>

@@ -55,6 +55,15 @@
   --shadow-ticket: 0 28px 64px -26px rgba(15, 10, 7, 0.45);
   --shadow-quick-add: 0 8px 20px -6px rgba(15, 10, 7, 0.45);
 
+  --mesh-1: #2c1f17;
+  --mesh-2: #463123;
+  --mesh-3: #674c37;
+  --mesh-4: #8d6c50;
+  --mesh-5: #0e0a08;
+  --mesh-light-1: #efe3d2;
+  --mesh-light-2: #e7d5be;
+  --mesh-light-3: #fbf6ee;
+
   --font-display: var(--font-editorial-serif), "Cormorant Garamond", Georgia, serif;
   --font-body: var(--font-editorial-sans), "Manrope", system-ui, -apple-system, sans-serif;
 
@@ -129,6 +138,15 @@
   --shadow-card: 0 18px 40px -20px rgba(20, 12, 15, 0.48);
   --shadow-ticket: 0 28px 64px -26px rgba(24, 14, 17, 0.46);
   --shadow-quick-add: 0 8px 20px -6px rgba(24, 14, 17, 0.45);
+
+  --mesh-1: #3e2930;
+  --mesh-2: #5c3b44;
+  --mesh-3: #7d545c;
+  --mesh-4: #a67a7e;
+  --mesh-5: #1b1215;
+  --mesh-light-1: #f1e2e1;
+  --mesh-light-2: #e8d4d4;
+  --mesh-light-3: #fcf8f7;
 }
 
 [data-theme="salvia"] {
@@ -177,6 +195,15 @@
   --shadow-card: 0 18px 40px -20px rgba(18, 25, 20, 0.46);
   --shadow-ticket: 0 28px 64px -26px rgba(20, 28, 23, 0.44);
   --shadow-quick-add: 0 8px 20px -6px rgba(20, 28, 23, 0.44);
+
+  --mesh-1: #344239;
+  --mesh-2: #4c5e52;
+  --mesh-3: #66796b;
+  --mesh-4: #849687;
+  --mesh-5: #181f1b;
+  --mesh-light-1: #e4ebe2;
+  --mesh-light-2: #d8e3d7;
+  --mesh-light-3: #fafcf9;
 }
 
 @layer base {
@@ -315,6 +342,48 @@
   .palette-menu-item--active {
     background-color: var(--color-espresso-3);
     color: var(--color-cream-ink);
+  }
+
+  .bg-mode-seg {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2xs);
+    padding: var(--space-2xs);
+    border-radius: var(--space-sm);
+    background-color: var(--color-espresso-2);
+  }
+
+  .bg-mode-btn {
+    min-height: 32px;
+    padding-inline: var(--space-xs);
+    border-radius: var(--space-xs);
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--color-taupe-muted);
+    white-space: nowrap;
+    transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+  }
+
+  .bg-mode-btn:hover {
+    color: var(--color-cream-ink);
+  }
+
+  .bg-mode-btn--active {
+    background-color: var(--color-espresso-3);
+    color: var(--color-cream-ink);
+    box-shadow: inset 0 0 0 1px var(--color-dark-rule-strong);
+  }
+
+  .freeform-fold-a {
+    transform-origin: center;
+    animation: freeform-drift-a 26s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+
+  .freeform-fold-b {
+    transform-origin: center;
+    animation: freeform-drift-b 32s ease-in-out infinite alternate;
+    will-change: transform;
   }
 
   /* Atmospheric dark & cream editorial bands */
@@ -793,5 +862,28 @@
   .fav-btn:active,
   .quick-add-btn:active {
     transform: none;
+  }
+
+  .freeform-fold-a,
+  .freeform-fold-b {
+    animation: none;
+  }
+}
+
+@keyframes freeform-drift-a {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(28px, -18px, 0) scale(1.04);
+  }
+}
+
+@keyframes freeform-drift-b {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(-24px, 20px, 0) scale(1.03);
   }
 }

@@ -7,17 +7,25 @@ import { siteConfig } from "@/config/site.config";
 import {
   ATELIER_PALETTES,
   getPaletteOption,
+  type AtelierBgMode,
   type AtelierPaletteId,
 } from "@/lib/palette";
 
 interface NavbarProps {
   palette: AtelierPaletteId;
   onChangePalette: (palette: AtelierPaletteId) => void;
+  bgMode: AtelierBgMode;
+  onChangeBgMode: (mode: AtelierBgMode) => void;
 }
 
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 
-export function Navbar({ palette, onChangePalette }: NavbarProps) {
+export function Navbar({
+  palette,
+  onChangePalette,
+  bgMode,
+  onChangeBgMode,
+}: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const active = getPaletteOption(palette);
@@ -111,8 +119,11 @@ export function Navbar({ palette, onChangePalette }: NavbarProps) {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -4, scale: 0.96 }}
                   transition={{ duration: 0.16, ease: EASE_OUT }}
-                  className="palette-menu absolute right-0 mt-2 w-44 origin-top-right p-1.5"
+                  className="palette-menu absolute right-0 mt-2 w-52 origin-top-right p-2"
                 >
+                  <p className="px-2 pb-1 text-[0.6875rem] font-medium text-[var(--color-taupe-muted)]">
+                    Paleta editorial
+                  </p>
                   {ATELIER_PALETTES.map((item) => {
                     const isSelected = palette === item.id;
                     return (
@@ -121,10 +132,7 @@ export function Navbar({ palette, onChangePalette }: NavbarProps) {
                         type="button"
                         role="menuitemradio"
                         aria-checked={isSelected}
-                        onClick={() => {
-                          onChangePalette(item.id);
-                          setMenuOpen(false);
-                        }}
+                        onClick={() => onChangePalette(item.id)}
                         className={`palette-menu-item ${
                           isSelected ? "palette-menu-item--active" : ""
                         }`}
@@ -148,6 +156,34 @@ export function Navbar({ palette, onChangePalette }: NavbarProps) {
                       </button>
                     );
                   })}
+
+                  <div className="my-2 border-t border-[var(--color-dark-rule)]" />
+
+                  <p className="px-2 pb-1.5 text-[0.6875rem] font-medium text-[var(--color-taupe-muted)]">
+                    Fondo (comparación)
+                  </p>
+                  <div
+                    role="group"
+                    aria-label="Comparar tipo de fondo"
+                    className="bg-mode-seg"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => onChangeBgMode("solid")}
+                      aria-pressed={bgMode === "solid"}
+                      className={`bg-mode-btn ${bgMode === "solid" ? "bg-mode-btn--active" : ""}`}
+                    >
+                      Sólido
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onChangeBgMode("freeform")}
+                      aria-pressed={bgMode === "freeform"}
+                      className={`bg-mode-btn ${bgMode === "freeform" ? "bg-mode-btn--active" : ""}`}
+                    >
+                      Forma libre
+                    </button>
+                  </div>
                 </motion.div>
               )}
             </AnimatePresence>

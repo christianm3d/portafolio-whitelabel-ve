@@ -3,16 +3,19 @@
 import Image from "next/image";
 import { motion } from "motion/react";
 import { ArrowRight, ArrowUpRight, Calculator, MapPin, Palette } from "lucide-react";
+import { FreeformBackdrop } from "@/components/FreeformBackdrop";
 import { siteConfig } from "@/config/site.config";
+import type { AtelierBgMode } from "@/lib/palette";
 import { formatUsd, type BcvRateResult } from "@/lib/pricing";
 
 interface HeroSectionProps {
   bcv: BcvRateResult;
+  bgMode: AtelierBgMode;
 }
 
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 
-export function HeroSection({ bcv }: HeroSectionProps) {
+export function HeroSection({ bcv, bgMode }: HeroSectionProps) {
   const featured = siteConfig.lookbook[0];
   const featuredImage = featured?.image ?? siteConfig.brand.heroImage;
   const featuredTitle = featured?.title ?? siteConfig.brand.name;
@@ -22,9 +25,10 @@ export function HeroSection({ bcv }: HeroSectionProps) {
   return (
     <section
       id="inicio"
-      className="hero-canvas pt-[var(--space-lg)] pb-[var(--space-2xl)] md:pt-[var(--space-xl)] md:pb-[var(--space-3xl)]"
+      className="hero-canvas relative overflow-hidden pt-[var(--space-lg)] pb-[var(--space-2xl)] md:pt-[var(--space-xl)] md:pb-[var(--space-3xl)]"
     >
-      <div className="atelier-container">
+      <FreeformBackdrop variant="hero" enabled={bgMode === "freeform"} />
+      <div className="atelier-container relative z-10">
         {/* Cinematic full-bleed rounded editorial stage */}
         <div className="hero-stage-shell">
           <div className="relative min-h-[560px] w-full lg:min-h-[610px]">
