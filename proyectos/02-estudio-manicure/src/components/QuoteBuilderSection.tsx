@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Image from "next/image";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -14,6 +15,7 @@ import {
   Plus,
   RotateCcw,
 } from "lucide-react";
+import { NailShapeIcon } from "@/components/NailShapeIcon";
 import { GlassTiltCard } from "@/components/motion/GlassTiltCard";
 import {
   siteConfig,
@@ -233,12 +235,15 @@ export function QuoteBuilderSection({
   return (
     <section
       id="cotizar"
-      className="py-[var(--space-3xl)] md:py-[var(--space-section)]"
+      className="band-cream py-[var(--space-3xl)] md:py-[var(--space-section)]"
     >
       <div className="atelier-container">
         <div className="flex max-w-[48ch] flex-col gap-[var(--space-sm)]">
-          <h2 className="section-heading">Cotiza tu set real antes de apartar</h2>
-          <p className="section-lead">
+          <h2 className="section-heading text-[var(--color-ink)]">
+            <span className="mr-3 tabular-nums text-[var(--color-accent)]">02</span>
+            Cotiza tu set real antes de apartar
+          </h2>
+          <p className="section-lead text-[var(--color-ink-2)]">
             Calcula en vivo el monto exacto con largo, forma y retiro, más el tiempo en estudio y
             el abono para reservar tu cupo.
           </p>
@@ -318,7 +323,6 @@ export function QuoteBuilderSection({
                   {(["S", "M", "L"] as NailLength[]).map((len) => {
                     const active = selectedLength === len;
                     const delta = calculateLengthDeltaUsd(len, includedLength, siteConfig);
-                    const visualHeight = len === "S" ? "h-5" : len === "M" ? "h-7" : "h-9";
                     return (
                       <button
                         key={len}
@@ -329,9 +333,11 @@ export function QuoteBuilderSection({
                           active ? "choice-row--active" : ""
                         }`}
                       >
-                        <span
-                          aria-hidden="true"
-                          className={`mb-1 w-3.5 rounded-t-full border border-[var(--color-ink-2)] bg-[var(--color-paper-2)] ${visualHeight}`}
+                        <NailShapeIcon
+                          shape={selectedShape}
+                          length={len}
+                          active={active}
+                          className="mb-1 h-12 w-9"
                         />
                         <span className="font-semibold text-[var(--color-ink)]">{len}</span>
                         <span className="tabular-nums text-[0.75rem] text-[var(--color-ink-2)]">
@@ -347,7 +353,7 @@ export function QuoteBuilderSection({
                 <legend className="text-[0.9375rem] font-semibold text-[var(--color-ink)]">
                   Forma de punta
                 </legend>
-                <div className="flex flex-col gap-[var(--space-xs)]">
+                <div className="grid grid-cols-2 gap-[var(--space-xs)]">
                   {siteConfig.shapes.map((shape) => {
                     const active = selectedShape === shape.id;
                     return (
@@ -356,13 +362,18 @@ export function QuoteBuilderSection({
                         type="button"
                         onClick={() => setSelectedShape(shape.id)}
                         aria-pressed={active}
-                        className={`choice-row flex-row items-center justify-between py-2.5 text-left ${
+                        className={`choice-row flex-row items-center gap-2.5 px-3 py-2 text-left ${
                           active ? "choice-row--active" : ""
                         }`}
                       >
-                        <span className="font-medium text-[var(--color-ink)]">{shape.label}</span>
-                        <span className="text-[0.75rem] text-[var(--color-ink-2)]">
-                          {shape.hint}
+                        <NailShapeIcon
+                          shape={shape.id}
+                          length="M"
+                          active={active}
+                          className="h-10 w-7 shrink-0"
+                        />
+                        <span className="truncate font-medium text-[var(--color-ink)]">
+                          {shape.label}
                         </span>
                       </button>
                     );
@@ -537,107 +548,134 @@ export function QuoteBuilderSection({
             </div>
           </form>
 
-          {/* Right column: Dusk Dark Band Summary + Micro-3D Pre-Reserva Pass with Diagonal Crystal Sheen */}
+          {/* Right column: Signature N99° / The Nail Bar Rounded Reservation Ticket */}
           <GlassTiltCard
             active
-            className="panel-dark flex flex-col gap-[var(--space-lg)] p-[var(--space-lg)] md:p-[var(--space-xl)]"
+            className="n99-ticket flex flex-col gap-[var(--space-md)] p-5 md:p-6 lg:sticky lg:top-24"
           >
-              <div className="flex items-start justify-between gap-[var(--space-sm)]">
-                <div>
-                  <p className="text-[0.8125rem] text-[var(--color-dark-muted)]">
-                    {confirmed ? `Pase de pre-reserva (${confirmed.code})` : "Cotización en vivo"}
-                  </p>
-                  <h3 className="mt-1 text-[1.375rem] font-medium tracking-[-0.02em] text-[var(--color-dark-ink)]">
-                    {selectedDesign ? `#${selectedDesign.code} ${selectedDesign.title}` : activeBaseService.name}
-                  </h3>
+            {/* Tinted rounded top module with circular thumbnail */}
+            <div className="n99-ticket-head flex items-center gap-4 p-3.5">
+              <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full border-2 border-[var(--color-ticket)]">
+                <Image
+                  src={selectedDesign ? selectedDesign.image : siteConfig.brand.heroImage}
+                  alt={selectedDesign ? selectedDesign.title : activeBaseService.name}
+                  fill
+                  sizes="64px"
+                  className="object-cover"
+                />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex rounded-full bg-[var(--color-ticket)] px-2.5 py-0.5 text-[0.6875rem] font-semibold text-[var(--color-ink-2)]">
+                    {confirmed ? `Ficha ${confirmed.code}` : "Cotización en vivo"}
+                  </span>
+                  <span className="tabular-nums inline-flex items-center gap-1 text-[0.75rem] font-medium text-[var(--color-muted)]">
+                    <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{formatDurationEs(durationMin)}</span>
+                  </span>
                 </div>
-                <span className="tabular-nums inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--glass-dark-divider)] px-3 py-1 text-[0.8125rem] text-[var(--color-dark-ink)]">
-                  <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{formatDurationEs(durationMin)}</span>
+                <h3 className="font-editorial mt-1 truncate text-[1.45rem] font-medium leading-tight text-[var(--color-ink)]">
+                  {selectedDesign ? `#${selectedDesign.code} ${selectedDesign.title}` : activeBaseService.name}
+                </h3>
+                <p className="truncate text-[0.75rem] text-[var(--color-muted)]">
+                  {siteConfig.brand.name} · {siteConfig.brand.zone}
+                </p>
+              </div>
+            </div>
+
+            {/* 2-column divided receipt row (N99° signature) */}
+            <div className="grid grid-cols-2 divide-x divide-[var(--color-rule)] border-b border-[var(--color-rule)] pb-[var(--space-md)]">
+              <div className="flex flex-col gap-0.5 pr-3">
+                <span className="text-[0.75rem] font-medium text-[var(--color-muted)]">
+                  Forma y largo
+                </span>
+                <span className="text-[0.875rem] font-semibold text-[var(--color-ink)]">
+                  {shapeLabel}
+                </span>
+                <span className="text-[0.75rem] text-[var(--color-ink-2)]">
+                  {siteConfig.lengthSurcharges[selectedLength].label}
                 </span>
               </div>
 
-              <dl className="flex flex-col gap-[var(--space-sm)] border-t border-[var(--glass-dark-divider)] pt-[var(--space-md)] text-[0.9375rem]">
-                <div className="flex items-baseline justify-between gap-4">
-                  <dt className="text-[var(--color-dark-muted)]">Forma y largo</dt>
-                  <dd className="text-right font-medium text-[var(--color-dark-ink)]">
-                    {shapeLabel}, {siteConfig.lengthSurcharges[selectedLength].label}
-                  </dd>
-                </div>
-
-                <div className="flex items-baseline justify-between gap-4">
-                  <dt className="text-[var(--color-dark-muted)]">Extras</dt>
-                  <dd className="max-w-[26ch] text-right text-[0.875rem] text-[var(--color-dark-ink)]">
-                    {addonsSummaryText}
-                  </dd>
-                </div>
-
-                <div className="flex items-baseline justify-between gap-4 border-t border-[var(--glass-dark-divider)] pt-[var(--space-sm)]">
-                  <dt className="font-medium text-[var(--color-dark-ink)]">Total estimado</dt>
-                  <dd className="tabular-nums text-right">
-                    <span className="block text-[1.5rem] font-semibold text-[var(--color-dark-ink)]">
-                      {formatUsd(quote.totalUsd)}
-                    </span>
-                    <span className="block text-[0.8125rem] text-[var(--color-dark-muted)]">
-                      {quote.totalVes !== null
-                        ? `${formatVes(quote.totalVes)} BCV`
-                        : BCV_UNAVAILABLE_LABEL}
-                    </span>
-                  </dd>
-                </div>
-
-                <div className="flex items-baseline justify-between gap-4">
-                  <dt className="text-[var(--color-dark-muted)]">Abono para apartar</dt>
-                  <dd className="tabular-nums text-right font-medium text-[var(--color-dark-ink)]">
-                    {formatUsd(quote.depositUsd)}
-                    {quote.depositVes !== null ? ` (${formatVes(quote.depositVes)})` : ""}
-                  </dd>
-                </div>
-              </dl>
-
-              {confirmed && (
-                <div className="flex flex-col gap-[var(--space-sm)] border-t border-[var(--glass-dark-divider)] pt-[var(--space-md)]">
-                  <p className="inline-flex items-center gap-1.5 text-[0.875rem] font-medium text-[var(--color-dark-ink)]">
-                    <Check className="h-4 w-4 text-[var(--color-dark-ink)]" aria-hidden="true" />
-                    <span>
-                      Solicitud lista para {confirmed.clientName} ({confirmed.preferredDay})
-                    </span>
-                  </p>
-                  <a
-                    href={confirmed.whatsappHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-primary w-full"
-                  >
-                    <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>Enviar pre-reserva por WhatsApp</span>
-                  </a>
-                </div>
-              )}
-
-              {/* Pago Movil 1-Click with required pre-transfer verification warning */}
-              <div className="flex flex-col gap-[var(--space-xs)] border-t border-[var(--glass-dark-divider)] pt-[var(--space-md)]">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[0.875rem] font-medium text-[var(--color-dark-ink)]">
-                    Pago Móvil para abono
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleCopyPagoMovil}
-                    className="btn-ghost-dark"
-                  >
-                    <Copy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>Copiar datos</span>
-                  </button>
-                </div>
-                <p className="tabular-nums text-[0.8125rem] text-[var(--color-dark-muted)]">
-                  {siteConfig.payments.pagoMovil.bank} / {siteConfig.payments.pagoMovil.idDocument} /{" "}
-                  {siteConfig.payments.pagoMovil.phone}
-                </p>
-                <p className="text-[0.8125rem] font-medium text-[var(--color-dark-ink)]">
-                  {siteConfig.payments.pagoMovil.verificationNote}
-                </p>
+              <div className="flex flex-col gap-0.5 pl-3">
+                <span className="text-[0.75rem] font-medium text-[var(--color-muted)]">
+                  Abono de reserva
+                </span>
+                <span className="tabular-nums text-[0.9375rem] font-semibold text-[var(--color-ink)]">
+                  {formatUsd(quote.depositUsd)}
+                </span>
+                <span className="tabular-nums text-[0.75rem] text-[var(--color-ink-2)]">
+                  {quote.depositVes !== null ? formatVes(quote.depositVes) : "Tasa BCV al confirmar"}
+                </span>
               </div>
+            </div>
+
+            <dl className="flex flex-col gap-[var(--space-sm)] text-[0.9375rem]">
+              <div className="flex items-baseline justify-between gap-4">
+                <dt className="text-[var(--color-muted)]">Extras incluidos / agregados</dt>
+                <dd className="max-w-[24ch] text-right text-[0.875rem] font-medium text-[var(--color-ink)]">
+                  {addonsSummaryText}
+                </dd>
+              </div>
+
+              <div className="flex items-baseline justify-between gap-4 border-t border-[var(--color-rule)] pt-[var(--space-sm)]">
+                <dt className="font-semibold text-[var(--color-ink)]">Total estimado</dt>
+                <dd className="tabular-nums text-right">
+                  <span className="font-editorial block text-[2rem] font-semibold leading-none text-[var(--color-ink)]">
+                    {formatUsd(quote.totalUsd)}
+                  </span>
+                  <span className="mt-1 block text-[0.8125rem] text-[var(--color-muted)]">
+                    {quote.totalVes !== null
+                      ? `${formatVes(quote.totalVes)} BCV`
+                      : BCV_UNAVAILABLE_LABEL}
+                  </span>
+                </dd>
+              </div>
+            </dl>
+
+            {confirmed && (
+              <div className="flex flex-col gap-[var(--space-sm)] border-t border-[var(--color-rule)] pt-[var(--space-md)]">
+                <p className="inline-flex items-center gap-1.5 text-[0.875rem] font-medium text-[var(--color-ink)]">
+                  <Check className="h-4 w-4 text-[var(--color-accent)]" aria-hidden="true" />
+                  <span>
+                    Pre-reserva lista para {confirmed.clientName} ({confirmed.preferredDay})
+                  </span>
+                </p>
+                <a
+                  href={confirmed.whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-primary w-full"
+                >
+                  <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Enviar pre-reserva por WhatsApp</span>
+                </a>
+              </div>
+            )}
+
+            {/* Pago Movil 1-Click receipt footer */}
+            <div className="flex flex-col gap-[var(--space-xs)] rounded-[var(--radius-inner)] bg-[var(--color-paper)] p-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[0.8125rem] font-semibold text-[var(--color-ink)]">
+                  Pago Móvil para abono
+                </span>
+                <button
+                  type="button"
+                  onClick={handleCopyPagoMovil}
+                  className="btn-ghost-light"
+                >
+                  <Copy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>Copiar datos</span>
+                </button>
+              </div>
+              <p className="tabular-nums text-[0.8125rem] text-[var(--color-ink-2)]">
+                {siteConfig.payments.pagoMovil.bank} / {siteConfig.payments.pagoMovil.idDocument} /{" "}
+                <span className="whitespace-nowrap">{siteConfig.payments.pagoMovil.phone}</span>
+              </p>
+              <p className="text-[0.75rem] font-medium text-[var(--color-accent)]">
+                {siteConfig.payments.pagoMovil.verificationNote}
+              </p>
+            </div>
           </GlassTiltCard>
         </div>
       </div>

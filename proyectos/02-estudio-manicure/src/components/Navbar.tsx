@@ -1,45 +1,166 @@
-import { Calendar, Sparkles } from "lucide-react";
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { Calendar, Check } from "lucide-react";
 import { siteConfig } from "@/config/site.config";
+import {
+  ATELIER_PALETTES,
+  getPaletteOption,
+  type AtelierPaletteId,
+} from "@/lib/palette";
 
-export function Navbar() {
+interface NavbarProps {
+  palette: AtelierPaletteId;
+  onChangePalette: (palette: AtelierPaletteId) => void;
+}
+
+const EASE_OUT = [0.22, 1, 0.36, 1] as const;
+
+export function Navbar({ palette, onChangePalette }: NavbarProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+  const active = getPaletteOption(palette);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const handlePointerDown = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [menuOpen]);
+
   return (
-    <header className="sticky top-0 z-40 pt-[var(--space-md)]">
-      <div className="atelier-container">
-        <nav
-          aria-label="Navegación principal"
-          className="nav-glass flex min-h-16 items-center justify-between gap-[var(--space-md)] px-[var(--space-md)] sm:px-[var(--space-lg)]"
-        >
-          <a
-            href="#inicio"
-            className="inline-flex min-w-0 items-center gap-[var(--space-xs)] font-medium text-[var(--color-ink)]"
+    <header className="editorial-header sticky top-0 z-40">
+      <div className="atelier-container grid min-h-[76px] grid-cols-[1fr_auto_1fr] items-center gap-3 py-3">
+        {/* Left: Editorial numbered links */}
+        <div className="flex items-center justify-start">
+          <nav
+            aria-label="Navegación principal"
+            className="hidden items-center gap-6 md:flex"
           >
-            <span
-              aria-hidden="true"
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--color-accent)] text-[var(--color-accent-ink)]"
-            >
-              <Sparkles className="h-4 w-4" />
-            </span>
-            <span className="text-[0.95rem] tracking-[-0.015em] sm:hidden">
-              {siteConfig.brand.shortName}
-            </span>
-            <span className="hidden text-[1rem] tracking-[-0.015em] sm:inline">
-              {siteConfig.brand.name}
-            </span>
-          </a>
+            <a href="#catalogo" className="editorial-nav-link">
+              <span className="tabular-nums text-[var(--color-champagne)]">01</span>
+              <span>Catálogo</span>
+            </a>
+            <a href="#cotizar" className="editorial-nav-link">
+              <span className="tabular-nums text-[var(--color-champagne)]">02</span>
+              <span>Cotizador</span>
+            </a>
+            <a href="#estudio" className="editorial-nav-link">
+              <span className="tabular-nums text-[var(--color-champagne)]">03</span>
+              <span>Estudio</span>
+            </a>
+          </nav>
+        </div>
 
-          <div className="flex shrink-0 items-center gap-[var(--space-xs)] sm:gap-[var(--space-sm)]">
-            <a href="#catalogo" className="nav-link hidden md:inline-flex">
-              Catálogo
-            </a>
-            <a href="#cotizar" className="nav-link hidden md:inline-flex">
-              Tarifas
-            </a>
-            <a href="#cotizar" className="btn-primary min-h-11 px-[var(--space-md)] text-[0.875rem]">
-              <Calendar className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Reservar cita</span>
-            </a>
+        {/* Center: Editorial Luxury Centered Brand */}
+        <a
+          href="#inicio"
+          className="flex flex-col items-center text-center focus-visible:rounded-xl"
+          aria-label={siteConfig.brand.name}
+        >
+          <span className="brand-wordmark text-[1.75rem] text-[var(--color-cream-ink)] sm:text-[2rem]">
+            Atelier
+          </span>
+          <span className="brand-submark mt-0.5 hidden sm:block">Nude Nail Studio</span>
+        </a>
+
+        {/* Right: Quiet circular palette swatch trigger + Primary CTA */}
+        <div className="flex items-center justify-end gap-2.5">
+          <div ref={menuRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setMenuOpen((prev) => !prev)}
+              aria-haspopup="menu"
+              aria-expanded={menuOpen}
+              aria-label={`Cambiar paleta de color (actual: ${active.label})`}
+              title={`Paleta: ${active.label}`}
+              className="palette-trigger-btn"
+            >
+              <span
+                aria-hidden="true"
+                className="h-4 w-4 rounded-full border border-white/35"
+                style={{
+                  background: `linear-gradient(135deg, ${active.swatchBg} 50%, ${active.swatchAccent} 50%)`,
+                }}
+              />
+            </button>
+
+            <AnimatePresence>
+              {menuOpen && (
+                <motion.div
+                  role="menu"
+                  aria-label="Seleccionar paleta editorial"
+                  initial={{ opacity: 0, y: -4, scale: 0.96 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -4, scale: 0.96 }}
+                  transition={{ duration: 0.16, ease: EASE_OUT }}
+                  className="palette-menu absolute right-0 mt-2 w-44 origin-top-right p-1.5"
+                >
+                  {ATELIER_PALETTES.map((item) => {
+                    const isSelected = palette === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked={isSelected}
+                        onClick={() => {
+                          onChangePalette(item.id);
+                          setMenuOpen(false);
+                        }}
+                        className={`palette-menu-item ${
+                          isSelected ? "palette-menu-item--active" : ""
+                        }`}
+                      >
+                        <span className="inline-flex items-center gap-2.5">
+                          <span
+                            aria-hidden="true"
+                            className="h-3.5 w-3.5 shrink-0 rounded-full border border-white/30"
+                            style={{
+                              background: `linear-gradient(135deg, ${item.swatchBg} 50%, ${item.swatchAccent} 50%)`,
+                            }}
+                          />
+                          <span>{item.label}</span>
+                        </span>
+                        {isSelected && (
+                          <Check
+                            className="h-3.5 w-3.5 shrink-0 text-[var(--color-champagne)]"
+                            aria-hidden="true"
+                          />
+                        )}
+                      </button>
+                    );
+                  })}
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
-        </nav>
+
+          <a
+            href="#cotizar"
+            className="btn-champagne min-h-[40px] px-4 text-[0.8125rem] sm:px-5 sm:text-[0.875rem]"
+          >
+            <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>Reservar</span>
+          </a>
+        </div>
       </div>
     </header>
   );

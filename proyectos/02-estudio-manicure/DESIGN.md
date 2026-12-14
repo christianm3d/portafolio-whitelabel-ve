@@ -1,22 +1,33 @@
 # DESIGN.md — Atelier Nude Nails (Proyecto 2)
 
-## 1. Dirección Visual
-- **Materiales Hallmark:** Geometría concéntrica de **Dusk / Refract** (`--radius-card: 20px`, `--radius-inner: 12px`, `--radius-pill: 999px`) + paleta calibrada en `oklch` de **Coral** (yeso cálido, tinta espresso, acento único terracota/arcilla `< 5%` y banda oscura opcional carbón cálido en el cotizador).
+## 1. Dirección Visual (Luxury Editorial Magazine)
+- **Personalidad propia en el portafolio:** Arquitectura **Editorial Magazine / Luxury Beauty Studio** (inspirada en *Olivia*, *N99°* y *The Nail Bar*), pensada para diferenciarse estructuralmente de la estética clínica limpia del Proyecto 1 y del mercado gastronómico del Proyecto 3.
+- **Composición distintiva:**
+  - **Header editorial centrado (`.editorial-header`):** enlaces numerados (`01 Catálogo`, `02 Cotizador`, `03 Estudio`) a la izquierda, wordmark serif `Atelier · Nude Nail Studio` centrado y botón circular silencioso de paletas (`40×40px`) + CTA `Reservar` a la derecha.
+  - **Hero cinematográfico a pantalla ancha (`.hero-stage-shell`):** fotografía editorial de borde redondeado (`--radius-stage: 34px`), titular monumental en `Cormorant Garamond` y **ficha crema flotante estilo *N99°*** (`.n99-ticket`, `--radius-card: 28px`) con miniatura circular del set destacado, avatares apilados `+4`, cupos/BCV y botón oscuro `Apartar con $10`.
+  - **Lookbook Bento asimétrico (`7/5` + `5/7`):** grilla editorial de 12 columnas con fotos redondeadas (`--radius-inner: 20px`), pestañas tipográficas con línea inferior animada (`layoutId`), botones circulares de corazón y `+` (envío directo al cotizador) y **dock flotante de favoritos** (`.n99-dock`).
+  - **Cotizador con Ficha-Ticket *N99°* e iconos dinámicos de uña:** formulario claro sobre banda crema + tarjeta-recibo derecha (`.n99-ticket` con `GlassTiltCard`), más `NailShapeIcon` SVG a medida para **Cuadrada**, **Ovalada**, **Almendrada** y **Stiletto** sincronizados en vivo con los largos **S / M / L**.
 - **Modo:** `Persuade/Experience`.
 
-## 2. Sistema de Tokens (`src/app/globals.css`)
-- `--color-paper: oklch(96.8% 0.005 260)` | `--color-paper-2: oklch(93.8% 0.006 258)` | `--color-card: oklch(99.2% 0.003 260)`
-- `--color-dark-band: oklch(19% 0.012 45)` | `--color-dark-ink: oklch(96% 0.006 70)`
-- `--color-ink: oklch(21% 0.014 40)` | `--color-ink-2: oklch(34% 0.014 42)` | `--color-muted: oklch(50% 0.014 45)`
-- `--color-accent: oklch(56% 0.145 28)` | `--color-accent-hi: oklch(49% 0.145 28)` | `--color-accent-ink: oklch(98.5% 0.004 70)`
-- `--glass-surface: oklch(20% 0.012 45 / 0.62)` | `--glass-edge: inset 0 1px 0 oklch(100% 0 0 / 0.18), inset 0 0 0 1px oklch(100% 0 0 / 0.08)`
+## 2. Sistema de 3 Paletas White-Label (`src/app/globals.css` + `src/lib/palette.ts`)
+El selector circular del Navbar alterna en vivo vía `data-theme` (persistido en `localStorage`) entre 3 paletas editoriales con contraste WCAG AA verificado:
+
+| Paleta | `data-theme` | Lienzo oscuro (`Hero` / `Lookbook`) | Acento luminoso | Bandas claras (`Cotizador` / `Estudio`) | Acento en claro |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Rosa Antigua** *(Default)* | `rosa-antigua` | `#2B1F22` / `#36282C` / `#433237` | `#DFC2C0` | `#F7F1F0` / `#EFE5E4` | `#8C535B` |
+| **Espresso** | `espresso` (`:root`) | `#17120F` / `#201A15` / `#2A221C` | `#D6B994` | `#F5EFE6` / `#EDE4D8` | `#8C5238` |
+| **Salvia** | `salvia` | `#262E29` / `#333E37` / `#404C44` | `#D1DCD0` | `#F3F4EF` / `#E7EBE4` | `#3D5245` |
+
+- **Radios concéntricos orgánicos:** `--radius-stage: 34px`, `--radius-card: 28px`, `--radius-inner: 20px`, `--radius-pill: 9999px`.
+- **Superficies de ficha:** `--color-ticket` + cabecera interior tintada `--color-ticket-head` + sombra suave `--shadow-ticket`.
 
 ## 3. Tipografía y Reglas del Floor
-- **Display:** `Wix Madefor Display` o `Funnel Display` (`500`, tracking `-0.025em`, tipo oración, un solo peso/color).
-- **Cuerpo:** `Wix Madefor Text` o `Funnel Sans` (`16px–17px`) + `tabular-nums` en tarifas y tiempos.
-- **Restricciones:** Cero eyebrows en mayúsculas espaciadas, cero palabras cursivas dentro de titulares romanos, cero emojis como iconos UI, cero tarjetas anidadas.
+- **Display:** `Cormorant Garamond` (`400/500/600`, `--font-editorial-serif`, `text-wrap: balance`, titulares romanos con énfasis de color `--color-champagne`).
+- **Cuerpo:** `Manrope` (`400/500/600`, `--font-editorial-sans`, `15px–17px`) + `tabular-nums` en tarifas, códigos y duraciones.
+- **Restricciones verificadas (`sloplint` 0 FAIL / `impeccable` 0 P0–P1):** Cero eyebrows sobre `h1`/`h2` (numeración editorial `01`–`03` integrada en el titular), texto funcional `>= 11px`, `overflow-x: clip` en `html` y `body`, `scale(0.97)` en `:active`, cero `scale(0)`.
 
-## 4. Movimiento y Efectos
-- **Navbar y Lookbook:** Barra flotante tipo píldora `.nav-glass`, tarjetas uniformes con `SpotlightSurface` terracota (`#B85C3A`) + elevación `-2px`, y parallax sutil en columnas alternas (`±18px`) solo en escritorio (`>= 768px`) cuando el filtro activo muestre `>= 4` diseños.
-- **Pase de Pre-Reserva 3D (`GlassTiltCard`):** Inclinación 3D con resortes `Motion` y banda diagonal de reflejo de cristal (`blur(10px)`).
-- **Firma de Movimiento:** `Motion` (`layoutId` en Técnica/Estilo, `AnimatePresence` en grid y bot, entrada Hero `400ms`), `LenisSmoothScroll` solo en escritorio (pausado al abrir drawers `vaul`) y respeto total a `prefers-reduced-motion: reduce`.
+## 4. Movimiento e Interacción
+- **Navbar y Popover:** Menú desplegable de paletas con `AnimatePresence` (`scale: 0.96 -> 1`), cierre automático al elegir, clic exterior o `Escape`.
+- **Lookbook:** `SpotlightSurface` con `spotlightHex` dinámico por paleta (`#DFC2C0` / `#D6B994` / `#CBD5C8`), elevación `-3px` en tarjetas, `layoutId` en tabs de técnica y chips de estilo, y parallax GPU sutil (`±12px`) en escritorio (`>= 1024px`) solo con `>= 4` diseños.
+- **Cotizador y Ficha 3D (`GlassTiltCard`):** Inclinación 3D con reflejo diagonal de cristal + iconos SVG reactivos (`NailShapeIcon`) que actualizan las siluetas de `S / M / L` al cambiar la forma de punta.
+- **Accesibilidad:** `LenisSmoothScroll` solo en escritorio (pausado en drawers `vaul`) y respeto estricto a `prefers-reduced-motion: reduce`.

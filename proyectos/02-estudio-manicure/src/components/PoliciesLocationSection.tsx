@@ -5,14 +5,17 @@ export function PoliciesLocationSection() {
   return (
     <section
       id="estudio"
-      className="band-paper-2 py-[var(--space-3xl)] md:py-[var(--space-section)]"
+      className="band-cream-2 py-[var(--space-3xl)] md:py-[var(--space-section)]"
     >
       <div className="atelier-container">
         <div className="grid grid-cols-1 gap-[var(--space-2xl)] lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)]">
           <div className="flex flex-col gap-[var(--space-lg)]">
             <div className="flex flex-col gap-[var(--space-sm)]">
-              <h2 className="section-heading">Políticas claras y bioseguridad</h2>
-              <p className="section-lead">
+              <h2 className="section-heading text-[var(--color-ink)]">
+                <span className="mr-3 tabular-nums text-[var(--color-accent)]">03</span>
+                Políticas claras y bioseguridad
+              </h2>
+              <p className="section-lead text-[var(--color-ink-2)]">
                 Cuidamos tu tiempo y el de cada clienta con bloques puntuales e instrumental
                 esterilizado en cada servicio.
               </p>
@@ -49,7 +52,7 @@ export function PoliciesLocationSection() {
 
           <div className="flex flex-col justify-between gap-[var(--space-lg)]">
             <div className="flex flex-col gap-[var(--space-md)]">
-              <h3 className="text-[1.5rem] font-medium tracking-[-0.02em] text-[var(--color-ink)]">
+              <h3 className="font-editorial text-[1.75rem] font-medium leading-tight text-[var(--color-ink)]">
                 Ubicación en {siteConfig.brand.city}
               </h3>
 
