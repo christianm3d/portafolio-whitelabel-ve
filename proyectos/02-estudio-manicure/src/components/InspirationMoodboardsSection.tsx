@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowUpRight, Bookmark, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Bookmark } from "lucide-react";
 import { siteConfig, type LookbookItem } from "@/config/site.config";
 
 interface InspirationMoodboardsSectionProps {
@@ -100,10 +100,13 @@ export function InspirationMoodboardsSection({
                   <button
                     type="button"
                     onClick={() => handlePickBoardStyle(board.recommendedDesignId)}
-                    className="inline-flex items-center gap-1 text-[0.75rem] font-medium text-[var(--color-ink-2)] hover:text-[var(--color-ink)] whitespace-nowrap"
+                    className="mood-action-pill group"
                   >
-                    <Sparkles className="h-3.5 w-3.5 shrink-0 text-[var(--color-accent)]" aria-hidden="true" />
                     <span>Cotizar vibra</span>
+                    <ArrowRight
+                      className="h-3.5 w-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
                   </button>
                 </div>
               </div>

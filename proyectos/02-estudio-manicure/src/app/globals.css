@@ -447,6 +447,30 @@
     border-radius: var(--radius-card);
   }
 
+  .mood-action-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    min-height: 32px;
+    padding-inline: var(--space-sm);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-paper-2);
+    color: var(--color-ink);
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), transform 140ms var(--ease-out);
+  }
+
+  .mood-action-pill:hover {
+    background-color: var(--color-ink);
+    color: var(--color-ticket);
+  }
+
+  .mood-action-pill:active {
+    transform: scale(0.97);
+  }
+
   .card-interactive {
     transition: transform 220ms var(--ease-out), border-color 220ms var(--ease-out), box-shadow 220ms var(--ease-out);
   }
@@ -625,13 +649,70 @@
 
   .field-input {
     width: 100%;
-    min-height: 48px;
+    height: 48px;
     padding-inline: var(--space-md);
     border-radius: var(--radius-inner);
     border: 1px solid var(--color-rule-strong);
     background-color: var(--color-card);
     color: var(--color-ink);
     font-size: var(--text-md);
+  }
+
+  .editorial-select-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xs);
+    width: 100%;
+    height: 48px;
+    padding-inline: var(--space-md);
+    border-radius: var(--radius-inner);
+    border: 1px solid var(--color-rule-strong);
+    background-color: var(--color-card);
+    color: var(--color-ink);
+    font-size: var(--text-md);
+    text-align: left;
+    transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out), transform 140ms var(--ease-out);
+  }
+
+  .editorial-select-trigger:hover,
+  .editorial-select-trigger--open {
+    border-color: var(--color-accent);
+  }
+
+  .editorial-select-trigger:active {
+    transform: scale(0.99);
+  }
+
+  .editorial-select-menu {
+    border-radius: var(--radius-inner);
+    border: 1px solid var(--color-rule-strong);
+    background-color: var(--color-card);
+    color: var(--color-ink);
+    box-shadow: var(--shadow-ticket);
+  }
+
+  .editorial-select-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xs);
+    width: 100%;
+    min-height: 40px;
+    padding-inline: var(--space-sm);
+    padding-block: var(--space-xs);
+    border-radius: var(--space-sm);
+    font-size: var(--text-sm);
+    color: var(--color-ink);
+    transition: background-color 140ms var(--ease-out);
+  }
+
+  .editorial-select-option:hover {
+    background-color: var(--color-paper-2);
+  }
+
+  .editorial-select-option--active {
+    background-color: var(--color-accent-tint);
   }
 
   .bot-action-btn {
@@ -773,6 +854,9 @@
   .band-cream,
   .band-cream-2,
   .card-interactive,
+  .mood-action-pill,
+  .editorial-select-trigger,
+  .editorial-select-option,
   .palette-trigger-btn,
   .palette-menu-item,
   .fav-btn,
@@ -796,6 +880,8 @@
   .btn-primary:active,
   .btn-secondary:active,
   .btn-ghost-light:active,
+  .mood-action-pill:active,
+  .editorial-select-trigger:active,
   .palette-trigger-btn:active,
   .style-chip:active,
   .fav-btn:active,

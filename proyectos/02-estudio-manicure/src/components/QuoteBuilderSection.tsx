@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import {
+  CalendarDays,
   Check,
   Clock,
   Copy,
@@ -15,6 +16,7 @@ import {
   Plus,
   RotateCcw,
 } from "lucide-react";
+import { EditorialSelect } from "@/components/EditorialSelect";
 import { NailShapeIcon } from "@/components/NailShapeIcon";
 import { GlassTiltCard } from "@/components/motion/GlassTiltCard";
 import {
@@ -154,6 +156,8 @@ export function QuoteBuilderSection({
     register,
     handleSubmit,
     reset,
+    watch,
+    setValue,
     formState: { errors },
   } = useForm<QuoteFormValues>({
     resolver: zodResolver(quoteFormSchema),
@@ -165,6 +169,25 @@ export function QuoteBuilderSection({
       referenceUrl: "",
     },
   });
+
+  const preferredDayValue = watch("preferredDay");
+  const preferredTurnValue = watch("preferredTurn");
+
+  const daySelectOptions = useMemo(
+    () => DAYS_OPTIONS.map((day) => ({ value: day, label: day })),
+    [],
+  );
+
+  const turnSelectOptions = useMemo(
+    () =>
+      siteConfig.schedule.turns.map((turn) => {
+        const match = turn.label.match(/^([^(]+)\s*\(([^)]+)\)$/);
+        return match
+          ? { value: turn.label, label: match[1]!.trim(), subtitle: match[2]!.trim() }
+          : { value: turn.label, label: turn.label };
+      }),
+    [],
+  );
 
   const toggleAddon = (addonId: string) => {
     if (includedAddonIds.includes(addonId)) return;
@@ -269,7 +292,7 @@ export function QuoteBuilderSection({
           </p>
         </div>
 
-        <div className="mt-[var(--space-xl)] grid grid-cols-1 items-start gap-[var(--space-xl)] lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+        <div className="mt-[var(--space-xl)] grid grid-cols-1 gap-[var(--space-xl)] lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
           {/* Left column: Flat open configurator (zero nested cards) */}
           <form
             onSubmit={handleSubmit(onSubmit)}
@@ -515,29 +538,37 @@ export function QuoteBuilderSection({
 
               <div className="grid grid-cols-1 gap-[var(--space-md)] sm:grid-cols-2">
                 <div className="flex flex-col gap-1.5">
-                  <label htmlFor="preferredDay" className="text-[0.875rem] font-medium text-[var(--color-ink)]">
+                  <label
+                    htmlFor="preferredDay"
+                    className="text-[0.875rem] font-medium text-[var(--color-ink)]"
+                  >
                     Día preferido
                   </label>
-                  <select id="preferredDay" className="field-input" {...register("preferredDay")}>
-                    {DAYS_OPTIONS.map((day) => (
-                      <option key={day} value={day}>
-                        {day}
-                      </option>
-                    ))}
-                  </select>
+                  <EditorialSelect
+                    id="preferredDay"
+                    ariaLabel="Seleccionar día preferido"
+                    options={daySelectOptions}
+                    value={preferredDayValue}
+                    onChange={(next) => setValue("preferredDay", next, { shouldValidate: true })}
+                    leadingIcon={<CalendarDays className="h-4 w-4" />}
+                  />
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <label htmlFor="preferredTurn" className="text-[0.875rem] font-medium text-[var(--color-ink)]">
+                  <label
+                    htmlFor="preferredTurn"
+                    className="text-[0.875rem] font-medium text-[var(--color-ink)]"
+                  >
                     Turno
                   </label>
-                  <select id="preferredTurn" className="field-input" {...register("preferredTurn")}>
-                    {siteConfig.schedule.turns.map((turn) => (
-                      <option key={turn.id} value={turn.label}>
-                        {turn.label}
-                      </option>
-                    ))}
-                  </select>
+                  <EditorialSelect
+                    id="preferredTurn"
+                    ariaLabel="Seleccionar turno preferido"
+                    options={turnSelectOptions}
+                    value={preferredTurnValue}
+                    onChange={(next) => setValue("preferredTurn", next, { shouldValidate: true })}
+                    leadingIcon={<Clock className="h-4 w-4" />}
+                  />
                 </div>
               </div>
 
@@ -590,11 +621,13 @@ export function QuoteBuilderSection({
             </div>
           </form>
 
-          {/* Right column: Signature N99° / The Nail Bar Rounded Reservation Ticket */}
-          <GlassTiltCard
-            active
-            className="n99-ticket flex flex-col gap-[var(--space-md)] p-5 md:p-6 lg:sticky lg:top-24"
-          >
+          {/* Right column: Stretched track so outer wrapper sticks smoothly until the bottom of the form */}
+          <div className="min-w-0">
+            <div className="lg:sticky lg:top-24">
+              <GlassTiltCard
+                active
+                className="n99-ticket flex flex-col gap-[var(--space-md)] p-5 md:p-6"
+              >
             {/* Tinted rounded top module with circular thumbnail */}
             <div className="n99-ticket-head flex items-center gap-4 p-3.5">
               <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full border-2 border-[var(--color-ticket)]">
@@ -718,7 +751,9 @@ export function QuoteBuilderSection({
                 {siteConfig.payments.pagoMovil.verificationNote}
               </p>
             </div>
-          </GlassTiltCard>
+              </GlassTiltCard>
+            </div>
+          </div>
         </div>
       </div>
     </section>

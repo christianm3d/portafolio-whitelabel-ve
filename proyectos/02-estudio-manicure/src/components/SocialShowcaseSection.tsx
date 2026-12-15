@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowUpRight, Play, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Play } from "lucide-react";
 import { SpotlightSurface } from "@/components/motion/SpotlightSurface";
 import { siteConfig, type LookbookItem } from "@/config/site.config";
 
@@ -124,10 +124,13 @@ export function SocialShowcaseSection({
                 <button
                   type="button"
                   onClick={() => handleQuoteFromPost(post.linkedDesignId)}
-                  className="inline-flex items-center gap-1 text-[0.75rem] font-semibold text-[var(--color-champagne)] hover:underline whitespace-nowrap"
+                  className="group inline-flex items-center gap-1 text-[0.75rem] font-semibold text-[var(--color-champagne)] hover:underline whitespace-nowrap"
                 >
-                  <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
                   <span>Cotizar</span>
+                  <ArrowRight
+                    className="h-3.5 w-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
                 </button>
               </div>
             </SpotlightSurface>
