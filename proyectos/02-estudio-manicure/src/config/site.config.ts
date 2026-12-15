@@ -54,6 +54,27 @@ export interface LengthSurcharge {
   extraMin: number;
 }
 
+export interface PinterestMoodboardItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  pinsCountLabel: string;
+  image: string;
+  pinterestUrl: string;
+  recommendedDesignId: string;
+}
+
+export interface SocialPostItem {
+  id: string;
+  platform: "instagram" | "tiktok";
+  platformLabel: string;
+  metricLabel: string;
+  title: string;
+  image: string;
+  postUrl: string;
+  linkedDesignId: string;
+}
+
 export interface ManicureSiteConfig {
   demoDisclaimer: string;
   brand: {
@@ -77,6 +98,10 @@ export interface ManicureSiteConfig {
     whatsappNumber: string;
     phoneDisplay: string;
     instagram: string;
+    instagramUrl: string;
+    tiktok: string;
+    tiktokUrl: string;
+    pinterestUrl: string;
   };
   schedule: {
     timezone: string;
@@ -105,6 +130,8 @@ export interface ManicureSiteConfig {
   baseServices: BaseServiceItem[];
   addons: AddonItem[];
   lookbook: LookbookItem[];
+  pinterestMoodboards: PinterestMoodboardItem[];
+  socialPosts: SocialPostItem[];
 }
 
 export const siteConfig: ManicureSiteConfig = {
@@ -137,6 +164,10 @@ export const siteConfig: ManicureSiteConfig = {
     whatsappNumber: "584225551234",
     phoneDisplay: "0422-555-1234",
     instagram: "@ateliernude.demo",
+    instagramUrl: "https://www.instagram.com/",
+    tiktok: "@ateliernude.demo",
+    tiktokUrl: "https://www.tiktok.com/",
+    pinterestUrl: "https://www.pinterest.com/search/pins/?q=clean%20nude%20manicure",
   },
   schedule: {
     timezone: "America/Caracas",
@@ -315,6 +346,86 @@ export const siteConfig: ManicureSiteConfig = {
       lengthIncluded: "M",
       includedAddonIds: ["nail-art"],
       description: "Efecto aura difuminado en terracota suave sobre Soft Gel almendrado mediano.",
+    },
+  ],
+  pinterestMoodboards: [
+    {
+      id: "clean-office",
+      title: "Clean & Oficina",
+      subtitle: "Bases lechosas, nudes traslúcidos y largos cortos cómodos para el día a día.",
+      pinsCountLabel: "40+ ideas",
+      image: "/editorial/mood-clean.webp",
+      pinterestUrl: "https://www.pinterest.com/search/pins/?q=clean%20girl%20milky%20nude%20nails",
+      recommendedDesignId: "set-01",
+    },
+    {
+      id: "french-bridal",
+      title: "French & Novias",
+      subtitle: "Baby boomer, micro-french delicada y acabados perlados para eventos.",
+      pinsCountLabel: "55+ ideas",
+      image: "/editorial/mood-french.webp",
+      pinterestUrl: "https://www.pinterest.com/search/pins/?q=micro%20french%20almond%20nails%20bridal",
+      recommendedDesignId: "set-02",
+    },
+    {
+      id: "deep-tones",
+      title: "Tonos Profundos",
+      subtitle: "Espresso, vino cereza, ciruela y oliva mate de alto impacto.",
+      pinsCountLabel: "35+ ideas",
+      image: "/editorial/mood-deep.webp",
+      pinterestUrl: "https://www.pinterest.com/search/pins/?q=dark%20cherry%20espresso%20almond%20nails",
+      recommendedDesignId: "set-03",
+    },
+    {
+      id: "minimal-art",
+      title: "Nail Art Delicado",
+      subtitle: "Líneas geométricas en oro, trazos botánicos y detalles sutiles a mano alzada.",
+      pinsCountLabel: "45+ ideas",
+      image: "/editorial/mood-art.webp",
+      pinterestUrl: "https://www.pinterest.com/search/pins/?q=minimalist%20gold%20line%20nude%20nail%20art",
+      recommendedDesignId: "set-04",
+    },
+  ],
+  socialPosts: [
+    {
+      id: "social-01",
+      platform: "instagram",
+      platformLabel: "Instagram Reel",
+      metricLabel: "18.4k",
+      title: "Efecto glazed perlado sobre Rubber Base",
+      image: "/social/post-01.webp",
+      postUrl: "https://www.instagram.com/reels/",
+      linkedDesignId: "set-01",
+    },
+    {
+      id: "social-02",
+      platform: "tiktok",
+      platformLabel: "TikTok · ASMR",
+      metricLabel: "42.1k",
+      title: "Manicure rusa limpia y nivelación sin calor",
+      image: "/social/post-02.webp",
+      postUrl: "https://www.tiktok.com/discover/russian-manicure",
+      linkedDesignId: "set-02",
+    },
+    {
+      id: "social-03",
+      platform: "instagram",
+      platformLabel: "Instagram Reel",
+      metricLabel: "11.9k",
+      title: "Acabado chrome chocolate paso a paso",
+      image: "/social/post-03.webp",
+      postUrl: "https://www.instagram.com/reels/",
+      linkedDesignId: "set-03",
+    },
+    {
+      id: "social-04",
+      platform: "tiktok",
+      platformLabel: "TikTok",
+      metricLabel: "29.6k",
+      title: "Cereza gloss: el tono más pedido del mes",
+      image: "/social/post-04.webp",
+      postUrl: "https://www.tiktok.com/discover/cherry-nails",
+      linkedDesignId: "set-04",
     },
   ],
 };

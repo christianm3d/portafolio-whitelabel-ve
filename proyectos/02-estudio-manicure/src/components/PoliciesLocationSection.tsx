@@ -12,7 +12,7 @@ export function PoliciesLocationSection() {
           <div className="flex flex-col gap-[var(--space-lg)]">
             <div className="flex flex-col gap-[var(--space-sm)]">
               <h2 className="section-heading text-[var(--color-ink)]">
-                <span className="mr-3 tabular-nums text-[var(--color-accent)]">03</span>
+                <span className="mr-3 tabular-nums text-[var(--color-accent)]">05</span>
                 Políticas claras y bioseguridad
               </h2>
               <p className="section-lead text-[var(--color-ink-2)]">

@@ -55,6 +55,14 @@ const quoteFormSchema = z.object({
     ),
   preferredDay: z.string().min(1),
   preferredTurn: z.string().min(1),
+  referenceUrl: z
+    .string()
+    .trim()
+    .optional()
+    .refine(
+      (val) => !val || /^https?:\/\/.+/i.test(val) || /^pin\.it\/.+/i.test(val),
+      "Pega un enlace válido (ej. https://pin.it/... o link de Instagram).",
+    ),
 });
 
 type QuoteFormValues = z.infer<typeof quoteFormSchema>;
@@ -154,6 +162,7 @@ export function QuoteBuilderSection({
       clientWhatsapp: "",
       preferredDay: DAYS_OPTIONS[2] ?? "Jueves",
       preferredTurn: siteConfig.schedule.turns[1]?.label ?? "Tarde",
+      referenceUrl: "",
     },
   });
 
@@ -214,7 +223,7 @@ export function QuoteBuilderSection({
 
   const onSubmit = (values: QuoteFormValues) => {
     const message = buildLookbookBookingMessage({
-      design: selectedDesign,
+      design: activeDesign,
       techniqueLabel,
       lengthLabel: siteConfig.lengthSurcharges[selectedLength].label,
       shapeLabel,
@@ -225,6 +234,7 @@ export function QuoteBuilderSection({
       preferredDay: values.preferredDay,
       preferredTurn: values.preferredTurn,
       clientName: values.clientName,
+      referenceUrl: values.referenceUrl,
       siteUrl: siteConfig.brand.siteUrl,
       runtimeOrigin: typeof window !== "undefined" ? window.location.origin : undefined,
     });
@@ -250,7 +260,7 @@ export function QuoteBuilderSection({
       <div className="atelier-container">
         <div className="flex max-w-[48ch] flex-col gap-[var(--space-sm)]">
           <h2 className="section-heading text-[var(--color-ink)]">
-            <span className="mr-3 tabular-nums text-[var(--color-accent)]">02</span>
+            <span className="mr-3 tabular-nums text-[var(--color-accent)]">03</span>
             Cotiza tu set real antes de apartar
           </h2>
           <p className="section-lead text-[var(--color-ink-2)]">
@@ -529,6 +539,28 @@ export function QuoteBuilderSection({
                     ))}
                   </select>
                 </div>
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label
+                  htmlFor="referenceUrl"
+                  className="text-[0.875rem] font-medium text-[var(--color-ink)]"
+                >
+                  Enlace de referencia de Pinterest o Instagram{" "}
+                  <span className="font-normal text-[var(--color-muted)]">(opcional)</span>
+                </label>
+                <input
+                  id="referenceUrl"
+                  type="url"
+                  placeholder="https://pin.it/... o link del diseño que te gustó"
+                  className="field-input"
+                  {...register("referenceUrl")}
+                />
+                {errors.referenceUrl && (
+                  <p role="alert" className="text-[0.8125rem] text-[var(--color-accent)]">
+                    {errors.referenceUrl.message}
+                  </p>
+                )}
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-[var(--space-sm)] pt-1">

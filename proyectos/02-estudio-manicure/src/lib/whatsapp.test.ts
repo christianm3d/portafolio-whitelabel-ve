@@ -70,4 +70,40 @@ describe("manicure whatsapp templates and VE mobile helpers", () => {
     const url = buildWhatsAppUrl(siteConfig.contact.whatsappNumber, inspo);
     expect(url.startsWith("https://wa.me/584225551234?text=")).toBe(true);
   });
+
+  it("includes external Pinterest/IG reference link only when provided", () => {
+    const withRef = buildLookbookBookingMessage({
+      design: siteConfig.lookbook[0],
+      techniqueLabel: "Nivelación con Rubber Base",
+      lengthLabel: "Corto (S)",
+      shapeLabel: "Almendrada",
+      addonsSummary: "Sin extras",
+      totalSummary: "$24",
+      durationFormatted: "1 h 25 min",
+      depositSummary: "$10",
+      preferredDay: "Viernes",
+      preferredTurn: "Mañana",
+      clientName: "Camila Pérez",
+      referenceUrl: "https://pin.it/abc1234",
+      siteUrl: siteConfig.brand.siteUrl,
+    });
+    expect(withRef).toContain("*Referencia externa (Pinterest/IG):* https://pin.it/abc1234");
+
+    const withoutRef = buildLookbookBookingMessage({
+      design: siteConfig.lookbook[0],
+      techniqueLabel: "Nivelación con Rubber Base",
+      lengthLabel: "Corto (S)",
+      shapeLabel: "Almendrada",
+      addonsSummary: "Sin extras",
+      totalSummary: "$24",
+      durationFormatted: "1 h 25 min",
+      depositSummary: "$10",
+      preferredDay: "Viernes",
+      preferredTurn: "Mañana",
+      clientName: "Camila Pérez",
+      referenceUrl: "   ",
+      siteUrl: siteConfig.brand.siteUrl,
+    });
+    expect(withoutRef).not.toContain("Referencia externa");
+  });
 });

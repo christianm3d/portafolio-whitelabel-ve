@@ -439,6 +439,14 @@
     box-shadow: var(--shadow-card);
   }
 
+  /* Light cream editorial moodboard card */
+  .moodboard-card {
+    background-color: var(--color-card);
+    color: var(--color-ink);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-card);
+  }
+
   .card-interactive {
     transition: transform 220ms var(--ease-out), border-color 220ms var(--ease-out), box-shadow 220ms var(--ease-out);
   }

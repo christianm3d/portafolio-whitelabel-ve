@@ -52,19 +52,23 @@ export function Navbar({ palette, onChangePalette }: NavbarProps) {
         <div className="flex items-center justify-start">
           <nav
             aria-label="Navegación principal"
-            className="hidden items-center gap-6 md:flex"
+            className="hidden items-center gap-5 lg:flex"
           >
             <a href="#catalogo" className="editorial-nav-link">
               <span className="tabular-nums text-[var(--color-champagne)]">01</span>
               <span>Catálogo</span>
             </a>
-            <a href="#cotizar" className="editorial-nav-link">
+            <a href="#inspiracion" className="editorial-nav-link">
               <span className="tabular-nums text-[var(--color-champagne)]">02</span>
+              <span>Pinterest</span>
+            </a>
+            <a href="#cotizar" className="editorial-nav-link">
+              <span className="tabular-nums text-[var(--color-champagne)]">03</span>
               <span>Cotizador</span>
             </a>
-            <a href="#estudio" className="editorial-nav-link">
-              <span className="tabular-nums text-[var(--color-champagne)]">03</span>
-              <span>Estudio</span>
+            <a href="#redes" className="editorial-nav-link">
+              <span className="tabular-nums text-[var(--color-champagne)]">04</span>
+              <span>Redes</span>
             </a>
           </nav>
         </div>
