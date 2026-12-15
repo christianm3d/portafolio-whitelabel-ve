@@ -18,11 +18,13 @@ import {
 import { NailShapeIcon } from "@/components/NailShapeIcon";
 import { GlassTiltCard } from "@/components/motion/GlassTiltCard";
 import {
+  resolveLookbookForPalette,
   siteConfig,
   type LookbookItem,
   type NailLength,
   type NailShape,
 } from "@/config/site.config";
+import type { AtelierPaletteId } from "@/lib/palette";
 import { calculateQuoteDurationMin, formatDurationEs } from "@/lib/duration";
 import {
   BCV_UNAVAILABLE_LABEL,
@@ -69,13 +71,21 @@ interface QuoteBuilderSectionProps {
   selectedDesign: LookbookItem | null;
   onSelectDesign: (design: LookbookItem | null) => void;
   bcv: BcvRateResult;
+  palette: AtelierPaletteId;
 }
 
 export function QuoteBuilderSection({
   selectedDesign,
   onSelectDesign,
   bcv,
+  palette,
 }: QuoteBuilderSectionProps) {
+  const activeDesign = useMemo(
+    () => (selectedDesign ? resolveLookbookForPalette(selectedDesign, palette) : null),
+    [selectedDesign, palette],
+  );
+  const heroFallbackImage =
+    siteConfig.brand.heroImagesByPalette[palette] ?? siteConfig.brand.heroImage;
   const [baseServiceId, setBaseServiceId] = useState<string>(siteConfig.baseServices[1]!.id);
   const [selectedLength, setSelectedLength] = useState<NailLength>(
     selectedDesign?.lengthIncluded ?? "S",
@@ -273,19 +283,19 @@ export function QuoteBuilderSection({
                 )}
               </div>
 
-              {selectedDesign ? (
+              {activeDesign ? (
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-inner)] border border-[var(--color-accent)] bg-[var(--color-accent-tint)] px-[var(--space-md)] py-[var(--space-sm)]">
                   <div>
                     <p className="font-semibold text-[var(--color-ink)]">
-                      #{selectedDesign.code} ({selectedDesign.title})
+                      #{activeDesign.code} ({activeDesign.title})
                     </p>
                     <p className="text-[0.8125rem] text-[var(--color-ink-2)]">
                       {techniqueLabel}, largo base incluido:{" "}
-                      {siteConfig.lengthSurcharges[selectedDesign.lengthIncluded].label}
+                      {siteConfig.lengthSurcharges[activeDesign.lengthIncluded].label}
                     </p>
                   </div>
                   <span className="tabular-nums font-semibold text-[var(--color-ink)]">
-                    {formatUsd(selectedDesign.basePriceUsd)}
+                    {formatUsd(activeDesign.basePriceUsd)}
                   </span>
                 </div>
               ) : (
@@ -557,8 +567,8 @@ export function QuoteBuilderSection({
             <div className="n99-ticket-head flex items-center gap-4 p-3.5">
               <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full border-2 border-[var(--color-ticket)]">
                 <Image
-                  src={selectedDesign ? selectedDesign.image : siteConfig.brand.heroImage}
-                  alt={selectedDesign ? selectedDesign.title : activeBaseService.name}
+                  src={activeDesign ? activeDesign.image : heroFallbackImage}
+                  alt={activeDesign ? activeDesign.title : activeBaseService.name}
                   fill
                   sizes="64px"
                   className="object-cover"
@@ -575,7 +585,7 @@ export function QuoteBuilderSection({
                   </span>
                 </div>
                 <h3 className="font-editorial mt-1 truncate text-[1.45rem] font-medium leading-tight text-[var(--color-ink)]">
-                  {selectedDesign ? `#${selectedDesign.code} ${selectedDesign.title}` : activeBaseService.name}
+                  {activeDesign ? `#${activeDesign.code} ${activeDesign.title}` : activeBaseService.name}
                 </h3>
                 <p className="truncate text-[0.75rem] text-[var(--color-muted)]">
                   {siteConfig.brand.name} · {siteConfig.brand.zone}

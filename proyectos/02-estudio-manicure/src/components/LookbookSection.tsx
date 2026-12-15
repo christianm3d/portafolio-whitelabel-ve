@@ -7,11 +7,13 @@ import { Drawer } from "vaul";
 import { ChevronRight, Clock, Heart, MessageCircle, Palette, Plus, X } from "lucide-react";
 import { SpotlightSurface } from "@/components/motion/SpotlightSurface";
 import {
+  resolveLookbookForPalette,
   siteConfig,
   type LookbookItem,
   type NailStyle,
   type NailTechnique,
 } from "@/config/site.config";
+import type { AtelierPaletteId } from "@/lib/palette";
 import { formatDurationEs } from "@/lib/duration";
 import {
   BCV_UNAVAILABLE_LABEL,
@@ -48,6 +50,7 @@ const STYLE_LABELS: Record<"all" | NailStyle, string> = {
 interface LookbookSectionProps {
   bcv: BcvRateResult;
   favorites: string[];
+  palette: AtelierPaletteId;
   spotlightHex: string;
   onToggleFavorite: (designId: string) => void;
   onSelectDesignForQuote: (design: LookbookItem) => void;
@@ -58,6 +61,7 @@ interface LookbookSectionProps {
 export function LookbookSection({
   bcv,
   favorites,
+  palette,
   spotlightHex,
   onToggleFavorite,
   onSelectDesignForQuote,
@@ -69,13 +73,23 @@ export function LookbookSection({
   const [parallaxOffset, setParallaxOffset] = useState(0);
   const gridRef = useRef<HTMLDivElement | null>(null);
 
+  const themedLookbook = useMemo(
+    () => siteConfig.lookbook.map((item) => resolveLookbookForPalette(item, palette)),
+    [palette],
+  );
+
+  const resolvedDrawerDesign = useMemo(
+    () => (activeDrawerDesign ? resolveLookbookForPalette(activeDrawerDesign, palette) : null),
+    [activeDrawerDesign, palette],
+  );
+
   const filtered = useMemo(() => {
-    return siteConfig.lookbook.filter((item) => {
+    return themedLookbook.filter((item) => {
       if (technique !== "all" && item.technique !== technique) return false;
       if (styleFilter !== "all" && item.style !== styleFilter) return false;
       return true;
     });
-  }, [technique, styleFilter]);
+  }, [themedLookbook, technique, styleFilter]);
 
   // Subtle GPU-only parallax (±12px) on desktop >= 1024px ONLY when >= 4 designs show
   const parallaxEnabled = filtered.length >= 4;
@@ -117,8 +131,8 @@ export function LookbookSection({
   }, [parallaxEnabled]);
 
   const favoriteItems = useMemo(
-    () => siteConfig.lookbook.filter((item) => favorites.includes(item.id)),
-    [favorites],
+    () => themedLookbook.filter((item) => favorites.includes(item.id)),
+    [themedLookbook, favorites],
   );
 
   const favoritesWhatsAppHref =
@@ -435,15 +449,15 @@ export function LookbookSection({
           <Drawer.Overlay className="drawer-overlay fixed inset-0 z-50" />
           <Drawer.Content className="drawer-sheet fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[90svh] max-w-2xl flex-col outline-none">
             <div className="mx-auto mt-3 mb-2 h-1.5 w-12 shrink-0 rounded-full bg-[var(--color-rule-strong)]" />
-            {activeDrawerDesign && (
+            {resolvedDrawerDesign && (
               <div className="flex flex-col gap-[var(--space-lg)] overflow-y-auto px-[var(--space-lg)] pb-[var(--space-xl)] pt-[var(--space-xs)]">
                 <div className="flex items-start justify-between gap-[var(--space-md)]">
                   <div>
                     <Drawer.Title className="font-editorial text-[1.75rem] font-medium leading-tight text-[var(--color-ink)]">
-                      {activeDrawerDesign.title}
+                      {resolvedDrawerDesign.title}
                     </Drawer.Title>
                     <Drawer.Description className="mt-1 text-[0.875rem] text-[var(--color-ink-2)]">
-                      {activeDrawerDesign.code} · {TECHNIQUE_LABELS[activeDrawerDesign.technique]}
+                      {resolvedDrawerDesign.code} · {TECHNIQUE_LABELS[resolvedDrawerDesign.technique]}
                     </Drawer.Description>
                   </div>
                   <button
@@ -459,8 +473,8 @@ export function LookbookSection({
                 <div className="grid grid-cols-1 gap-[var(--space-lg)] sm:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
                   <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[var(--radius-inner)]">
                     <Image
-                      src={activeDrawerDesign.image}
-                      alt={activeDrawerDesign.title}
+                      src={resolvedDrawerDesign.image}
+                      alt={resolvedDrawerDesign.title}
                       fill
                       sizes="(max-width: 640px) 90vw, 240px"
                       className="object-cover"
@@ -470,35 +484,35 @@ export function LookbookSection({
                   <div className="flex flex-col justify-between gap-[var(--space-md)]">
                     <div className="flex flex-col gap-[var(--space-sm)]">
                       <p className="text-[0.9375rem] leading-relaxed text-[var(--color-ink-2)]">
-                        {activeDrawerDesign.description}
+                        {resolvedDrawerDesign.description}
                       </p>
 
                       <dl className="flex flex-col gap-2 border-t border-[var(--color-rule)] pt-[var(--space-sm)] text-[0.875rem]">
                         <div className="flex items-baseline justify-between gap-2">
                           <dt className="text-[var(--color-muted)]">Precio base</dt>
                           <dd className="tabular-nums font-semibold text-[var(--color-ink)]">
-                            {formatUsd(activeDrawerDesign.basePriceUsd)}
+                            {formatUsd(resolvedDrawerDesign.basePriceUsd)}
                           </dd>
                         </div>
                         <div className="flex items-baseline justify-between gap-2">
                           <dt className="text-[var(--color-muted)]">Largo incluido</dt>
                           <dd className="font-medium text-[var(--color-ink)]">
-                            {siteConfig.lengthSurcharges[activeDrawerDesign.lengthIncluded].label}
+                            {siteConfig.lengthSurcharges[resolvedDrawerDesign.lengthIncluded].label}
                           </dd>
                         </div>
                         <div className="flex items-baseline justify-between gap-2">
                           <dt className="text-[var(--color-muted)]">Tiempo en estudio</dt>
                           <dd className="tabular-nums inline-flex items-center gap-1 font-medium text-[var(--color-ink)]">
                             <Clock className="h-3.5 w-3.5 text-[var(--color-accent)]" aria-hidden="true" />
-                            <span>{formatDurationEs(activeDrawerDesign.durationMin)}</span>
+                            <span>{formatDurationEs(resolvedDrawerDesign.durationMin)}</span>
                           </dd>
                         </div>
-                        {activeDrawerDesign.includedAddonIds &&
-                          activeDrawerDesign.includedAddonIds.length > 0 && (
+                        {resolvedDrawerDesign.includedAddonIds &&
+                          resolvedDrawerDesign.includedAddonIds.length > 0 && (
                             <div className="flex items-baseline justify-between gap-2">
                               <dt className="text-[var(--color-muted)]">Efecto incluido</dt>
                               <dd className="text-right font-medium text-[var(--color-accent)]">
-                                {activeDrawerDesign.includedAddonIds
+                                {resolvedDrawerDesign.includedAddonIds
                                   .map(
                                     (id) =>
                                       siteConfig.addons.find((a) => a.id === id)?.label ?? id,
@@ -514,7 +528,7 @@ export function LookbookSection({
                     <div className="flex flex-col gap-[var(--space-xs)]">
                       <button
                         type="button"
-                        onClick={() => handleSelectAndJump(activeDrawerDesign)}
+                        onClick={() => handleSelectAndJump(resolvedDrawerDesign)}
                         className="btn-primary w-full"
                       >
                         <Palette className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -523,19 +537,19 @@ export function LookbookSection({
 
                       <button
                         type="button"
-                        onClick={() => onToggleFavorite(activeDrawerDesign.id)}
+                        onClick={() => onToggleFavorite(resolvedDrawerDesign.id)}
                         className="btn-secondary w-full"
                       >
                         <Heart
                           className={`h-4 w-4 shrink-0 ${
-                            favorites.includes(activeDrawerDesign.id)
+                            favorites.includes(resolvedDrawerDesign.id)
                               ? "fill-current text-[var(--color-accent)]"
                               : ""
                           }`}
                           aria-hidden="true"
                         />
                         <span>
-                          {favorites.includes(activeDrawerDesign.id)
+                          {favorites.includes(resolvedDrawerDesign.id)
                             ? "Guardado en favoritos"
                             : "Guardar en favoritos (máx. 3)"}
                         </span>

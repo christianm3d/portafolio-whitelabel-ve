@@ -3,18 +3,24 @@
 import Image from "next/image";
 import { motion } from "motion/react";
 import { ArrowRight, ArrowUpRight, Calculator, MapPin, Palette } from "lucide-react";
-import { siteConfig } from "@/config/site.config";
+import { resolveLookbookForPalette, siteConfig } from "@/config/site.config";
+import type { AtelierPaletteId } from "@/lib/palette";
 import { formatUsd, type BcvRateResult } from "@/lib/pricing";
 
 interface HeroSectionProps {
   bcv: BcvRateResult;
+  palette: AtelierPaletteId;
 }
 
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 
-export function HeroSection({ bcv }: HeroSectionProps) {
-  const featured = siteConfig.lookbook[0];
-  const featuredImage = featured?.image ?? siteConfig.brand.heroImage;
+export function HeroSection({ bcv, palette }: HeroSectionProps) {
+  const heroImageSrc = siteConfig.brand.heroImagesByPalette[palette] ?? siteConfig.brand.heroImage;
+  const paletteLookbook = siteConfig.lookbook.map((item) =>
+    resolveLookbookForPalette(item, palette),
+  );
+  const featured = paletteLookbook[0];
+  const featuredImage = featured?.image ?? heroImageSrc;
   const featuredTitle = featured?.title ?? siteConfig.brand.name;
   const featuredCode = featured?.code ?? "SET-01";
   const featuredPrice = featured?.basePriceUsd ?? 24;
@@ -29,7 +35,8 @@ export function HeroSection({ bcv }: HeroSectionProps) {
         <div className="hero-stage-shell">
           <div className="relative min-h-[560px] w-full lg:min-h-[610px]">
             <Image
-              src={siteConfig.brand.heroImage}
+              key={heroImageSrc}
+              src={heroImageSrc}
               alt={siteConfig.brand.heroImageAlt}
               fill
               priority
@@ -124,7 +131,7 @@ export function HeroSection({ bcv }: HeroSectionProps) {
                     </span>
                     <div className="flex items-center">
                       <div className="flex -space-x-2">
-                        {siteConfig.lookbook.slice(0, 3).map((item) => (
+                        {paletteLookbook.slice(0, 3).map((item) => (
                           <span
                             key={item.id}
                             className="relative h-7 w-7 overflow-hidden rounded-full border-2 border-[var(--color-ticket)]"

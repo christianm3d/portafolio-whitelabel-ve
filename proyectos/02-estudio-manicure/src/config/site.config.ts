@@ -1,3 +1,5 @@
+import type { AtelierPaletteId } from "@/lib/palette";
+
 export type NailTechnique =
   | "rubber-base"
   | "semipermanente"
@@ -9,6 +11,12 @@ export type NailStyle = "clean" | "french" | "chrome" | "nail-art";
 export type NailLength = "S" | "M" | "L";
 export type NailShape = "cuadrada" | "ovalada" | "almendrada" | "stiletto";
 
+export interface LookbookThemeVariant {
+  image: string;
+  title?: string;
+  description?: string;
+}
+
 export interface LookbookItem {
   id: string;
   code: string;
@@ -18,6 +26,7 @@ export interface LookbookItem {
   basePriceUsd: number;
   durationMin: number;
   image: string;
+  themeVariants?: Partial<Record<AtelierPaletteId, LookbookThemeVariant>>;
   lengthIncluded: NailLength;
   includedAddonIds?: string[];
   description: string;
@@ -61,6 +70,7 @@ export interface ManicureSiteConfig {
     mapsUrl: string;
     wazeUrl: string;
     heroImage: string;
+    heroImagesByPalette: Record<AtelierPaletteId, string>;
     heroImageAlt: string;
   };
   contact: {
@@ -114,9 +124,14 @@ export const siteConfig: ManicureSiteConfig = {
     homeServiceAvailable: false,
     mapsUrl: "https://maps.google.com/?q=Prebo+Valencia",
     wazeUrl: "https://waze.com/ul?q=Prebo+Valencia",
-    heroImage: "/images/hero-nails.jpg",
+    heroImage: "/themes/rosa-antigua/hero.webp",
+    heroImagesByPalette: {
+      "rosa-antigua": "/themes/rosa-antigua/hero.webp",
+      espresso: "/themes/espresso/hero.webp",
+      salvia: "/themes/salvia/hero.webp",
+    },
     heroImageAlt:
-      "Manos con manicure nude perlada sobre piedra travertino bajo luz natural cálida",
+      "Primer plano editorial de manos con manicure nude almendrada recién realizada bajo luz natural cálida",
   },
   contact: {
     whatsappNumber: "584225551234",
@@ -190,7 +205,24 @@ export const siteConfig: ManicureSiteConfig = {
       style: "chrome",
       basePriceUsd: 24,
       durationMin: 85,
-      image: "/lookbook/set-01.jpg",
+      image: "/themes/rosa-antigua/set-01.webp",
+      themeVariants: {
+        "rosa-antigua": {
+          image: "/themes/rosa-antigua/set-01.webp",
+          title: "Blush Milky Almendrada",
+          description: "Base rosa lechosa traslúcida con acabado glaseado luminoso sobre uña natural nivelada.",
+        },
+        espresso: {
+          image: "/themes/espresso/set-01.webp",
+          title: "Milky Glazed Perla",
+          description: "Base marfil traslúcida con efecto perlado glaseado sobre uña natural nivelada.",
+        },
+        salvia: {
+          image: "/themes/salvia/set-01.webp",
+          title: "Sheer Nude Botánico",
+          description: "Acabado natural traslúcido de brillo espejo sobre manicure rusa limpia.",
+        },
+      },
       lengthIncluded: "S",
       includedAddonIds: ["chrome"],
       description: "Base lechosa traslúcida con efecto perlado glaseado sobre uña natural nivelada.",
@@ -203,7 +235,24 @@ export const siteConfig: ManicureSiteConfig = {
       style: "french",
       basePriceUsd: 30,
       durationMin: 110,
-      image: "/lookbook/set-02.jpg",
+      image: "/themes/rosa-antigua/set-02.webp",
+      themeVariants: {
+        "rosa-antigua": {
+          image: "/themes/rosa-antigua/set-02.webp",
+          title: "Baby Boomer Rosa Soft",
+          description: "Degradado suave rosa empolvado a punta lechosa sobre Soft Gel almendrado.",
+        },
+        espresso: {
+          image: "/themes/espresso/set-02.webp",
+          title: "Micro French Nude",
+          description: "Extensiones en Soft Gel mediano con línea francesa ultrafina sobre base piel.",
+        },
+        salvia: {
+          image: "/themes/salvia/set-02.webp",
+          title: "Micro French Natural",
+          description: "Línea francesa delicada sobre base neutra cálida y estructura Soft Gel ligera.",
+        },
+      },
       lengthIncluded: "M",
       includedAddonIds: ["french"],
       description: "Extensiones en Soft Gel mediano con línea francesa ultrafina sobre base piel.",
@@ -216,7 +265,24 @@ export const siteConfig: ManicureSiteConfig = {
       style: "clean",
       basePriceUsd: 16,
       durationMin: 60,
-      image: "/lookbook/set-03.jpg",
+      image: "/themes/rosa-antigua/set-03.webp",
+      themeVariants: {
+        "rosa-antigua": {
+          image: "/themes/rosa-antigua/set-03.webp",
+          title: "Cereza Vino Gloss",
+          description: "Manicure rusa detallada en rojo vino profundo con top coat de alto brillo.",
+        },
+        espresso: {
+          image: "/themes/espresso/set-03.webp",
+          title: "Espresso Clean Gloss",
+          description: "Manicure rusa detallada en tono espresso profundo con top coat de alto brillo.",
+        },
+        salvia: {
+          image: "/themes/salvia/set-03.webp",
+          title: "Oliva Salvia Mate",
+          description: "Tono verde salvia profundo en acabado terciopelo mate sobre estructura estilizada.",
+        },
+      },
       lengthIncluded: "S",
       description: "Manicure rusa detallada en tono espresso profundo con top coat de alto brillo.",
     },
@@ -228,10 +294,41 @@ export const siteConfig: ManicureSiteConfig = {
       style: "nail-art",
       basePriceUsd: 32,
       durationMin: 115,
-      image: "/lookbook/set-04.jpg",
+      image: "/themes/rosa-antigua/set-04.webp",
+      themeVariants: {
+        "rosa-antigua": {
+          image: "/themes/rosa-antigua/set-04.webp",
+          title: "Ciruela Velvet Mate",
+          description: "Tono ciruela borgoña en acabado terciopelo mate sobre Soft Gel almendrado mediano.",
+        },
+        espresso: {
+          image: "/themes/espresso/set-04.webp",
+          title: "Nude Geométrico & Oro",
+          description: "Líneas geométricas finas en oro y micro-perlas sobre base nude traslúcida.",
+        },
+        salvia: {
+          image: "/themes/salvia/set-04.webp",
+          title: "Salvia Swirl Botánico",
+          description: "Trazos orgánicos a mano alzada en blanco crema sobre base verde salvia suave.",
+        },
+      },
       lengthIncluded: "M",
       includedAddonIds: ["nail-art"],
       description: "Efecto aura difuminado en terracota suave sobre Soft Gel almendrado mediano.",
     },
   ],
 };
+
+export function resolveLookbookForPalette(
+  item: LookbookItem,
+  palette: AtelierPaletteId,
+): LookbookItem {
+  const variant = item.themeVariants?.[palette];
+  if (!variant) return item;
+  return {
+    ...item,
+    image: variant.image,
+    title: variant.title ?? item.title,
+    description: variant.description ?? item.description,
+  };
+}

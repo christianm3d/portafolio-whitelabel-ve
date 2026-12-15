@@ -147,10 +147,11 @@ export function AtelierPageClient() {
       <Navbar palette={palette} onChangePalette={handleChangePalette} />
 
       <main>
-        <HeroSection bcv={bcv} />
+        <HeroSection bcv={bcv} palette={palette} />
         <LookbookSection
           bcv={bcv}
           favorites={favorites}
+          palette={palette}
           spotlightHex={activePalette.spotlightHex}
           onToggleFavorite={handleToggleFavorite}
           onSelectDesignForQuote={setSelectedDesign}
@@ -161,6 +162,7 @@ export function AtelierPageClient() {
           selectedDesign={selectedDesign}
           onSelectDesign={setSelectedDesign}
           bcv={bcv}
+          palette={palette}
         />
         <PoliciesLocationSection />
       </main>

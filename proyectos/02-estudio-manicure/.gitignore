@@ -7,3 +7,6 @@
 .env*.local
 *.tsbuildinfo
 next-env.d.ts
+
+# Raw unoptimized source photos kept local; optimized WebPs live in /public/themes/
+/public/images/nails/
