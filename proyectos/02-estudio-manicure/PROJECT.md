@@ -16,14 +16,15 @@
   - `LenisSmoothScroll` en escritorio (pausado al abrir drawers `vaul`) y respeto total a `prefers-reduced-motion`.
 
 ## 3. Alcance del MVP Actual (Nivel 2)
-- **Archivo único White-Label:** `src/config/site.config.ts` (marca, `siteUrl`, horarios/turnos `America/Caracas`, políticas de abono/tolerancia, Pago Móvil, técnicas, formas `cuadrada | ovalada | almendrada | stiletto`, largos `S/M/L`, extras y catálogo `lookbook` con `includedAddonIds`).
-- **Lookbook + Favoritos (`localStorage`):** Filtros combinables por Técnica y Estilo, Bottom Sheet nativo (`vaul`), deep-link `?design=set-XX`, botón `+` directo al cotizador y lista de hasta 3 favoritos con dock visual de envío a WhatsApp.
-- **Cotizador + Pre-Reserva en 3 pasos:** Selección de diseño/técnica, guía visual SVG interactiva de largos (`S/M/L`) y 4 formas de punta, cálculo en vivo de total (USD y Bs. BCV seguro vía `/api/bcv-rate`), tiempo real en silla y abono; ficha-recibo con Pago Móvil 1-clic y aviso previo de confirmación de cupo por WhatsApp.
+- **Archivo único White-Label:** `src/config/site.config.ts` (marca, `siteUrl`, `heroImagesByPalette`, horarios/turnos `America/Caracas`, políticas de abono/tolerancia, Pago Móvil, técnicas, formas `cuadrada | ovalada | almendrada | stiletto`, largos `S/M/L`, extras, catálogo `lookbook` con `themeVariants` e `includedAddonIds`, `pinterestMoodboards` y `socialPosts` 9:16).
+- **Lookbook + Fotografía dinámica por paleta + Favoritos (`localStorage`):** Filtros combinables por Técnica y Estilo, cambio simultáneo de paleta y fotos (`Rosa Antigua`, `Espresso`, `Salvia`), Bottom Sheet nativo (`vaul`), deep-link `?design=set-XX`, botón `+` directo al cotizador y dock visual de favoritos hacia WhatsApp.
+- **Moodboards de Pinterest (`02`) + Tira 9:16 Instagram/TikTok (`04`):** 4 tableros curados con botón táctil `Cotizar vibra →` y 4 publicaciones verticales ultraligeras (`aspect-[9/16]`, sin embeds externos) que devuelven tráfico a redes y precargan diseños en el cotizador.
+- **Cotizador + Pre-Reserva en 4 pasos (`03`):** Selección de diseño/técnica, guía visual SVG interactiva de largos (`S/M/L`) y 4 formas de punta, selectores personalizados independientes del navegador (`EditorialSelect` para día y turno), campo opcional de enlace de referencia (Pinterest/IG), cálculo en vivo USD/Bs. BCV seguro vía `/api/bcv-rate`, ficha-recibo `sticky` en escritorio con Pago Móvil 1-clic y aviso previo de confirmación por WhatsApp.
 - **Bot Web Guiado (State Machine):** 4 intenciones (Cotizar rápido, *"Traigo foto de Pinterest/IG"*, Abono/Políticas, Ubicación/Maps/Waze) con atribución `[Ref: Web-Bot]`, `[Ref: Web-Lookbook]` y `[Ref: Web-Favoritos]`.
-- **Cobertura Vitest (`src/lib/` únicamente — 10/10 tests):**
+- **Cobertura Vitest (`src/lib/` únicamente — 11/11 tests):**
   - `src/lib/pricing.ts` (cálculo sin doble cobro de `lengthIncluded` ni `includedAddonIds`, tope de abono, conversión BCV con fallback seguro).
   - `src/lib/duration.ts` (suma real de minutos sin duplicar extras incluidos y formateo `2 h 15 min`).
-  - `src/lib/whatsapp.ts` (deep-link dinámico, pluralización de favoritos, regex móvil VE con `0412/0414/0416/0422/0424/0426` y codificación `wa.me`).
+  - `src/lib/whatsapp.ts` (deep-link dinámico, enlace externo opcional de Pinterest/IG, pluralización de favoritos, regex móvil VE con `0412/0414/0416/0422/0424/0426` y codificación `wa.me`).
 - **Disparadores de Escalado a Nivel 3 (fuera de alcance en demo):**
   - Estudio con múltiples manicuristas y estaciones que requiera calendario real persistente (`BookingProvider` + Supabase + panel `/admin`).
 
