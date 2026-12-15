@@ -5,10 +5,12 @@ import { MotionConfig } from "motion/react";
 import { Calculator, Heart, MessageCircle } from "lucide-react";
 import { Toaster, toast } from "sonner";
 import { HeroSection } from "@/components/HeroSection";
+import { InspirationMoodboardsSection } from "@/components/InspirationMoodboardsSection";
 import { LookbookSection } from "@/components/LookbookSection";
 import { Navbar } from "@/components/Navbar";
 import { PoliciesLocationSection } from "@/components/PoliciesLocationSection";
 import { QuoteBuilderSection } from "@/components/QuoteBuilderSection";
+import { SocialShowcaseSection } from "@/components/SocialShowcaseSection";
 import { WebBotWidget } from "@/components/WebBotWidget";
 import { LenisSmoothScroll } from "@/components/motion/LenisSmoothScroll";
 import { siteConfig, type LookbookItem } from "@/config/site.config";
@@ -158,11 +160,16 @@ export function AtelierPageClient() {
           activeDrawerDesign={drawerDesign}
           onOpenDrawerDesign={setDrawerDesign}
         />
+        <InspirationMoodboardsSection onSelectDesignForQuote={setSelectedDesign} />
         <QuoteBuilderSection
           selectedDesign={selectedDesign}
           onSelectDesign={setSelectedDesign}
           bcv={bcv}
           palette={palette}
+        />
+        <SocialShowcaseSection
+          spotlightHex={activePalette.spotlightHex}
+          onSelectDesignForQuote={setSelectedDesign}
         />
         <PoliciesLocationSection />
       </main>
@@ -183,11 +190,17 @@ export function AtelierPageClient() {
             <a href="#catalogo" className="text-[var(--color-taupe-muted)] hover:text-[var(--color-cream-ink)]">
               Catálogo
             </a>
+            <a href="#inspiracion" className="text-[var(--color-taupe-muted)] hover:text-[var(--color-cream-ink)]">
+              Pinterest
+            </a>
             <a href="#cotizar" className="text-[var(--color-taupe-muted)] hover:text-[var(--color-cream-ink)]">
               Cotizador
             </a>
+            <a href="#redes" className="text-[var(--color-taupe-muted)] hover:text-[var(--color-cream-ink)]">
+              Redes
+            </a>
             <a href="#estudio" className="text-[var(--color-taupe-muted)] hover:text-[var(--color-cream-ink)]">
-              Políticas y ubicación
+              Estudio
             </a>
           </div>
         </div>

@@ -64,6 +64,7 @@ export interface LookbookBookingMessageParams {
   preferredDay: string;
   preferredTurn: string;
   clientName: string;
+  referenceUrl?: string;
   siteUrl?: string;
   runtimeOrigin?: string;
 }
@@ -76,6 +77,11 @@ export function buildLookbookBookingMessage(params: LookbookBookingMessageParams
     lines.push(
       `*Referencia:* ${buildDesignDeepLink(params.design.id, params.siteUrl, params.runtimeOrigin)}`,
     );
+  }
+
+  const externalRef = params.referenceUrl?.trim();
+  if (externalRef) {
+    lines.push(`*Referencia externa (Pinterest/IG):* ${externalRef}`);
   }
 
   lines.push(
